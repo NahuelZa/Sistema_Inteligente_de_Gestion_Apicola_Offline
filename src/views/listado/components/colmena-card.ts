@@ -1,7 +1,8 @@
 import { LitElement, html, nothing } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import type { ColmenaModel } from "../../../models/colmena.model";
 import type { ModeloBase } from "../../../models";
+import "../../components/traslado-timeline";
 
 /**
  * Componente para mostrar una tarjeta individual de Colmena.
@@ -11,6 +12,7 @@ export class ColmenaCard extends LitElement {
   @property({ type: Object }) colmena!: ModeloBase;
   @property({ type: Array }) apiarios: any[] = [];
   @property({ type: Boolean }) deleting = false;
+  @state() private historialAbierto = false;
 
   override createRenderRoot() {
     return this;
@@ -34,6 +36,10 @@ export class ColmenaCard extends LitElement {
         composed: true,
       })
     );
+  }
+
+  private handleToggleHistorial() {
+    this.historialAbierto = !this.historialAbierto;
   }
 
   private getApiarioNombre(): string {
@@ -75,7 +81,27 @@ export class ColmenaCard extends LitElement {
             : nothing}
         </div>
 
+        ${this.historialAbierto ? html`
+          <div class="wa-stack wa-gap-xs" style="margin-top: var(--wa-space-s);">
+            <h3 class="wa-heading-s">Historial de traslados</h3>
+            <traslado-timeline
+              .colmenaId=${c.id}
+              .apiarios=${this.apiarios}
+            ></traslado-timeline>
+          </div>
+        ` : nothing}
+
         <div slot="footer" class="wa-cluster" style="gap: var(--wa-space-xs);">
+          <wa-button
+            variant="neutral"
+            appearance="outlined"
+            size="small"
+            aria-expanded=${this.historialAbierto}
+            @click=${this.handleToggleHistorial}
+          >
+            <wa-icon slot="start" name="clock-rotate-left"></wa-icon>
+            ${this.historialAbierto ? "Ocultar historial" : "Ver historial"}
+          </wa-button>
           <wa-button
             data-testid="colmena-trasladar-btn"
             variant="brand"

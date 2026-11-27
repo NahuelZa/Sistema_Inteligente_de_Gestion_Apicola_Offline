@@ -16,7 +16,7 @@ import {
 import { db as defaultDb } from "../config/firebase";
 import { authService } from "./auth.service";
 import { type AuthProvider } from "./auth.interface";
-import { ModeloBase } from "../models";
+import {type  ModeloBase} from "../models";
 
 export type DocumentWithId<T> = T & { id: string, estaSincronizado?: boolean };
 

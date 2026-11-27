@@ -47,9 +47,9 @@ export interface MotivoTraslado {
 }
 
 export const MOTIVOS_TRASLADO: MotivoTraslado[] = [
-  { value: "floracion", label: "Floración / Trashumancia" },
-  { value: "sanidad", label: "Sanidad / Aislamiento" },
-  { value: "fusion", label: "Fusión de colmenares" },
-  { value: "espacio", label: "Optimización de espacio" },
+  { value: "Floracion", label: "Floración / Trashumancia" },
+  { value: "Sanidad/Aislamiento", label: "Sanidad / Aislamiento" },
+  { value: "Fusion de colmenas", label: "Fusión de colmenares" },
+  { value: "Espacio", label: "Optimización de espacio" },
   { value: "otro", label: "Otro" },
 ];
