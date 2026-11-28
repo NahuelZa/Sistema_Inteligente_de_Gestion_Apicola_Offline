@@ -4,8 +4,7 @@ import { customElement, state } from "lit/decorators.js";
 import { apiarioService, authService } from "../../services";
 import {type Apiario, EstadoModelo} from "../../models";
 import { ROUTES } from "../../constants";
-import { dispatchNavigate } from "../../utils";
-
+import { dispatchNavigate, guardarConSoporteOffline } from "../../utils";
 type FormValueElement = HTMLElement & {
   value: string;
 };
@@ -52,12 +51,13 @@ export class FormularioApiario extends LitElement {
 
     try {
       this.loading = true;
-      // TO-DO: revisar para reutilizar código entre todos los formularios y/o quitar if navigator.onLine
-      if (navigator.onLine) {
-        await apiarioService.create(nuevoApiario);
+      const resultado = await guardarConSoporteOffline(
+          () => apiarioService.create(nuevoApiario)
+      );
+
+      if (resultado === "sincronizado") {
         this.feedback.show(`¡Apiario "${nombre}" guardado y sincronizado con éxito!`, "success");
       } else {
-        apiarioService.create(nuevoApiario);
         this.feedback.show("Guardado localmente en el dispositivo. Pendiente de sincronización al recuperar señal.", "warning");
       }
 
@@ -66,7 +66,7 @@ export class FormularioApiario extends LitElement {
       descTextarea.value = "";
     } catch (error) {
       console.error("Error al guardar apiario:", error);
-      this.feedback.show("Error al registrar el apiario. Se intentará guardar localmente.", "warning");
+      this.feedback.show("No se pudo guardar el apiario. Revisá los datos e intentá de nuevo.", "danger");
     } finally {
       this.loading = false;
     }

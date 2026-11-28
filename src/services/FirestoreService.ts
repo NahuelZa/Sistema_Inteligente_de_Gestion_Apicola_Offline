@@ -161,11 +161,15 @@ export class FirestoreService<T extends DocumentData = DocumentData> {
       descriptor.value = async function (this: FirestoreService<any>, ...args: any[]): Promise<any> {
         const collectionName = this.collectionName;
         const timeoutMessage = `Timeout: La operación en "${collectionName}" tardó más de ${ms / 1000}s en responder.`;
-
+        //si es timeout estando offline, es normal y lo ignoro; si es otro error, aviso al usuario
         return Promise.race([
           originalMethod.apply(this, args),
           new Promise<never>((_, reject) => {
-            setTimeout(() => reject(new Error(timeoutMessage)), ms);
+            setTimeout(() => {
+              const err = new Error(timeoutMessage);
+              err.name = "TimeoutError";
+              reject(err);
+            }, ms);
           })
         ]);
       };
