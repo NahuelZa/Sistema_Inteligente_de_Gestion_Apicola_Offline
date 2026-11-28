@@ -5,7 +5,7 @@ import type {DocumentWithId} from "../../services";
 import {authService, colmenaService} from "../../services";
 import {type Apiario, type Colmena, EstadoModelo} from "../../models";
 import {ROUTES} from "../../constants";
-import { dispatchNavigate, getTodayDateString } from "../../utils";
+import { dispatchNavigate, getTodayDateString, guardarConSoporteOffline } from "../../utils";
 
 /**
  * Vista de Alta de Colmena
@@ -56,11 +56,13 @@ export class FormularioColmena extends LitElement {
     try {
       this.loading = true;
 
-      if (navigator.onLine) {
-        await colmenaService.create(nuevaColmena);
+      const resultado = await guardarConSoporteOffline(
+          () => colmenaService.create(nuevaColmena)
+      );
+
+      if (resultado === "sincronizado") {
         this.feedback.show(`¡Colmena "${numeroColmena}" guardada y sincronizada con éxito en ${apiarioNombre}!`, "success");
       } else {
-        colmenaService.create(nuevaColmena);
         this.feedback.show("Guardado localmente en el dispositivo. Pendiente de sincronización al recuperar señal.", "warning");
       }
 
@@ -70,7 +72,7 @@ export class FormularioColmena extends LitElement {
       notasTextarea.value = "";
     } catch (error) {
       console.error("Error al guardar colmena:", error);
-      this.feedback.show("Error al registrar la colmena. Se guardará localmente.", "warning");
+      this.feedback.show("No se pudo guardar la colmena. Revisá los datos e intentá de nuevo.", "danger");
     } finally {
       this.loading = false;
     }

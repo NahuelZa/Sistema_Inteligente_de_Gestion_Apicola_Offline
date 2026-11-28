@@ -5,7 +5,7 @@ import { inspeccionService, authService } from "../../services";
 import type { Apiario, Colmena, Inspeccion,  } from "../../models";
 import type { DocumentWithId } from "../../services";
 import { ROUTES } from "../../constants";
-import { dispatchNavigate, getTodayDateString } from "../../utils";
+import { dispatchNavigate, getTodayDateString, guardarConSoporteOffline } from "../../utils";
 /**
  * Datos extraídos del formulario de inspección.
  */
@@ -56,12 +56,24 @@ export class FormularioInspeccion extends LitElement {
       this.loading = true;
       const datos = this.extraerDatosFormulario(form);
       const inspeccion = this.construirInspeccion(datos);
-      const mensaje = await this.guardarInspeccion(inspeccion, datos);
-      this.feedback.show(mensaje, datos.esOnline ? "success" : "warning");
+
+      const resultado = await guardarConSoporteOffline(
+          () => inspeccionService.create(inspeccion)
+      );
+
+      const colmenaNumero =
+          this.colmenas?.find((c) => c.id === datos.colmenaId)?.numeroColmena ?? "Desconocida";
+
+      if (resultado === "sincronizado") {
+        this.feedback.show(`¡Inspección para la colmena "${colmenaNumero}" registrada y sincronizada con éxito!`, "success");
+      } else {
+        this.feedback.show("Guardado localmente en el dispositivo. Pendiente de sincronización al recuperar señal.", "warning");
+      }
+
       this.resetearFormulario(form);
     } catch (error) {
       console.error("Error al guardar inspección:", error);
-      this.feedback.show("Error al registrar la inspección. Se guardará localmente en el dispositivo.", "warning");
+      this.feedback.show("No se pudo guardar la inspección. Revisá los datos e intentá de nuevo.", "danger");
     } finally {
       this.loading = false;
     }
@@ -101,22 +113,6 @@ export class FormularioInspeccion extends LitElement {
       notas: datos.notas,
       createdAtLocal: new Date().toISOString(),
     };
-  }
-
-  private async guardarInspeccion(
-    inspeccion: Inspeccion,
-    datos: InspeccionFormData
-  ): Promise<string> {
-    const selectedColmena = this.colmenas?.find((c) => c.id === datos.colmenaId);
-    const colmenaNumero = selectedColmena?.numeroColmena ?? "Desconocida";
-
-    if (datos.esOnline) {
-      await inspeccionService.create(inspeccion);
-      return `¡Inspección para la colmena "${colmenaNumero}" registrada y sincronizada con éxito!`;
-    } else {
-      inspeccionService.create(inspeccion);
-      return "Guardado localmente en el dispositivo. Pendiente de sincronización al recuperar señal.";
-    }
   }
 
   private resetearFormulario(form: HTMLFormElement): void {
