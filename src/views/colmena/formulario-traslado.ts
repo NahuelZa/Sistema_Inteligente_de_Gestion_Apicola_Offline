@@ -6,7 +6,7 @@ import {trasladoService} from "../../services";
 import type {Apiario, Colmena} from "../../models";
 import {MOTIVOS_TRASLADO} from "../../models";
 import {ROUTES} from "../../constants";
-import {dispatchNavigate, getTodayDateString} from "../../utils";
+import {dispatchNavigate, getTodayDateString, guardarConSoporteOffline, conTimeout} from "../../utils";
 
 /**
  * Vista de Traslado de Colmenas
@@ -94,18 +94,23 @@ export class FormularioTraslado extends LitElement {
     try {
       this.loading = true;
 
-      await trasladoService.trasladarColmenas({
-        colmenas: colmenasSeleccionadas.map((c) => ({
-          colmenaId: c.id,
-          apiarioOrigenId: c.apiarioId,
-        })),
-        apiarioDestinoId,
-        fecha,
-        motivo,
-        notas,
-      });
+      const resultado = await guardarConSoporteOffline(() =>
+          conTimeout(
+              trasladoService.trasladarColmenas({
+                colmenas: colmenasSeleccionadas.map((c) => ({
+                  colmenaId: c.id,
+                  apiarioOrigenId: c.apiarioId,
+                })),
+                apiarioDestinoId,
+                fecha,
+                motivo,
+                notas,
+              }),
+              3_000
+          )
+      );
 
-      if (navigator.onLine) {
+      if (resultado === "sincronizado") {
         this.feedback.show(
           `¡${colmenasSeleccionadas.length} colmena(s) trasladada(s) a ${destinoNombre} con éxito!`,
           "success"

@@ -6,6 +6,7 @@ import { writeBatch, doc, collection, getDoc } from "firebase/firestore";
 import { db } from "../config/firebase";
 import { authService } from "./auth.service";
 
+
 export interface RegistrarTrasladoDTO {
   colmenaId: string;
   apiarioOrigenId: string;
@@ -96,6 +97,7 @@ export class TrasladoService extends FirestoreService<HistorialTraslado> {
 
     // 3. Confirmación atómica en lote
     await batch.commit();
+
   }
 
   /**
@@ -105,6 +107,7 @@ export class TrasladoService extends FirestoreService<HistorialTraslado> {
    * 2. Actualiza el `apiarioId` en `colmenas` para cada colmena.
    * @param dto Datos del traslado en lote.
    */
+
   public async trasladarColmenas(dto: RegistrarTrasladoBatchDTO): Promise<void> {
     const userId = authService.getCurrentUserId();
     if (!userId) throw new Error("Usuario no autenticado");
