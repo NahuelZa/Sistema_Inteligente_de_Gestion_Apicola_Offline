@@ -84,7 +84,8 @@ export class FormularioColmena extends LitElement {
 
   override render() {
     return html`
-      <form id="form-nueva-colmena" data-testid="form-nueva-colmena" class="beekeep-form" @submit=${this.handleSubmit}>
+      <form id="form-nueva-colmena" data-testid="form-nueva-colmena" class="zi-form zi-form--card" @submit=${this.handleSubmit}>
+        <h2 class="zi-form__section">Datos generales</h2>
         <div class="form-group">
           <wa-select id="colmena-apiario" data-testid="colmena-apiario" name="apiarioId" placeholder="Seleccione un apiario" required with-clear size="medium">
             <span slot="label" class="field-label">Apiario</span>
@@ -112,8 +113,8 @@ export class FormularioColmena extends LitElement {
           ${this.feedback.render()}
         </div>
 
-        <div class="form-actions" style="display: flex; gap: var(--wa-space-s);">
-          <wa-button id="colmena-submit-btn" data-testid="colmena-submit-btn" type="submit" variant="brand" appearance="accent" class="beekeep-btn-submit" ?loading=${this.loading}>
+        <div class="zi-form__actions">
+          <wa-button id="colmena-submit-btn" data-testid="colmena-submit-btn" type="submit" variant="brand" appearance="accent" class="zi-btn-block" ?loading=${this.loading}>
             <wa-icon slot="start" name="circle-check"></wa-icon>
             Guardar
           </wa-button>
@@ -124,6 +125,7 @@ export class FormularioColmena extends LitElement {
             variant="neutral"
             appearance="outlined"
             @click=${() => this.navigateToListado()}
+            class="zi-btn-block"
           >
             Volver
           </wa-button>

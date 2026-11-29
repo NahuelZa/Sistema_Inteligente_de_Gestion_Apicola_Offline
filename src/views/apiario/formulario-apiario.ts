@@ -78,7 +78,8 @@ export class FormularioApiario extends LitElement {
 
   override render() {
     return html`
-      <form id="form-nuevo-apiario" data-testid="form-nuevo-apiario" class="beekeep-form" @submit=${this.handleSubmit}>
+      <form id="form-nuevo-apiario" data-testid="form-nuevo-apiario" class="zi-form zi-form--card" @submit=${this.handleSubmit}>
+        <h2 class="zi-form__section">Datos del apiario</h2>
         <div class="form-group">
           <wa-input
             id="apiario-nombre"
@@ -125,14 +126,14 @@ export class FormularioApiario extends LitElement {
           ${this.feedback.render()}
         </div>
 
-        <div class="form-actions" style="display: flex; gap: var(--wa-space-s);">
+        <div class="zi-form__actions">
           <wa-button
             id="apiario-submit-btn"
             data-testid="apiario-submit-btn"
             type="submit"
             variant="brand"
             appearance="accent"
-            class="beekeep-btn-submit"
+            class="zi-btn-block"
             ?loading=${this.loading}
           >
             <wa-icon slot="start" name="circle-plus"></wa-icon>
@@ -145,11 +146,13 @@ export class FormularioApiario extends LitElement {
             variant="neutral"
             appearance="outlined"
             @click=${() => this.navigateToListado()}
+            class="zi-btn-block"
           >
             Volver
           </wa-button>
         </div>
       </form>
+      
     `;
   }
 }

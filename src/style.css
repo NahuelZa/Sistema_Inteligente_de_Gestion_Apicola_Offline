@@ -96,16 +96,7 @@ inspecciones-listado
   margin: 0 auto;
 }
 
-/*  Form Layout */
 
-.form-actions {
-  margin-top: var(--wa-space-xs);
-  width: 100%;
-}
-
-.beekeep-btn-submit {
-  width: 100%;
-}
 /* ===== Base ===== */
 body {
   background: var(--zi-bg);
@@ -660,4 +651,99 @@ listado-toolbar {
 /* Si una tarjeta expande el historial, no estira a la de al lado */
 .zi-grid {
   align-items: start;
+}
+
+/* ===== Formularios: tarjeta y secciones ===== */
+.zi-form--card {
+  background: var(--zi-surface);
+  border: 1px solid var(--zi-border);
+  border-radius: var(--zi-radius-l);
+  box-shadow: var(--zi-shadow);
+  padding: var(--wa-space-l);
+}
+
+.zi-form__section {
+  margin: 0;
+  padding-bottom: var(--wa-space-xs);
+  border-bottom: 1px solid var(--zi-border);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.zi-form__checks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-s);
+  padding: var(--wa-space-2xs) 0;
+}
+
+.zi-form__check-label {
+  font-weight: 500;
+  font-size: 1.05rem;
+}
+
+.field-label {
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+/* ===== Inspección: colmena elegida y botones grandes ===== */
+.zi-chip-colmena {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-xs);
+  padding: var(--wa-space-xs) var(--wa-space-s);
+  border: 1px solid var(--zi-border);
+  border-radius: var(--zi-radius-m);
+  background: var(--zi-surface);
+  font-size: 0.9rem;
+}
+
+.zi-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--wa-space-s);
+}
+
+.zi-tile {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wa-space-2xs);
+  min-height: 104px;
+  padding: var(--wa-space-s);
+  border-radius: var(--zi-radius-l);
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.zi-tile wa-icon {
+  font-size: 2rem;
+}
+
+.zi-tile:focus-visible {
+  outline: 2px solid var(--zi-brand);
+  outline-offset: 2px;
+}
+
+.zi-tile--brand { background: var(--zi-brand-soft); color: #92400E; }
+.zi-tile--ok    { background: var(--zi-ok-soft);    color: #166534; }
+.zi-tile--info  { background: var(--zi-info-soft);  color: #1E40AF; }
+.zi-tile--warn  { background: var(--zi-warn-soft);  color: #92400E; }
+
+.zi-tile__soon {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  font-size: 0.65rem;
+  font-weight: 600;
 }

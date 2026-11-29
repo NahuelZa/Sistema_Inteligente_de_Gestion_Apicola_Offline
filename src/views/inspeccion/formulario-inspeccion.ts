@@ -1,4 +1,3 @@
-import { LitElement, html } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { FeedbackController } from "../../controllers";
 import { inspeccionService, authService } from "../../services";
@@ -6,6 +5,7 @@ import type { Apiario, Colmena, Inspeccion,  } from "../../models";
 import type { DocumentWithId } from "../../services";
 import { ROUTES } from "../../constants";
 import { dispatchNavigate, getTodayDateString, guardarConSoporteOffline } from "../../utils";
+import { LitElement, html, nothing } from "lit";
 /**
  * Datos extraídos del formulario de inspección.
  */
@@ -18,7 +18,6 @@ interface InspeccionFormData {
   estadoSanitario: "bueno" | "alerta" | "enferma";
   enfermedadesDetectadas: string;
   notas: string;
-  esOnline: boolean;
 }
 
 /**
@@ -30,6 +29,9 @@ export class FormularioInspeccion extends LitElement {
   @property({ type: Array }) colmenas: DocumentWithId<Colmena>[] = [];
   @property({ type: Array }) apiarios: DocumentWithId<Apiario>[] = [];
   @state() private loading = false;
+  @state() private colmenaId = "";
+  @state() private noEvaluado = false;
+  @state() private proximamente: { titulo: string; icono: string } | null = null;
 
   private feedback = new FeedbackController(this);
 
@@ -45,7 +47,30 @@ export class FormularioInspeccion extends LitElement {
     const apiario = this.apiarios?.find((a) => a.id === apiarioId);
     return apiario ? apiario.nombre : 'Sin apiario';
   }
+  private get colmenaSeleccionada() {
+    return this.colmenas?.find((c) => c.id === this.colmenaId);
+  }
 
+  private handleColmenaChange(e: Event): void {
+    this.colmenaId = (e.target as any).value ?? "";
+  }
+
+  private irASalud(): void {
+    this.querySelector("#inspeccion-seccion-salud")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  private moverColmena(): void {
+    if (!this.colmenaId) {
+      this.feedback.show("Elegí primero la colmena que querés mover.", "warning");
+      return;
+    }
+    dispatchNavigate(this, `${ROUTES.TRASLADO}/${this.colmenaId}`);
+  }
+
+  private mostrarProximamente(titulo: string, icono: string): void {
+    this.proximamente = { titulo, icono };
+  }
 
 
   private async handleSubmit(event: Event): Promise<void> {
@@ -77,6 +102,10 @@ export class FormularioInspeccion extends LitElement {
     } finally {
       this.loading = false;
     }
+    form.querySelector<any>("#inspeccion-no-evaluado")!.checked = false;
+    this.colmenaId = "";
+    this.noEvaluado = false;
+    this.proximamente = null;
   }
 
   private extraerDatosFormulario(form: HTMLFormElement): InspeccionFormData {
@@ -90,9 +119,11 @@ export class FormularioInspeccion extends LitElement {
       reinaVista: getCheckbox("#inspeccion-reina"),
       tienePostura: getCheckbox("#inspeccion-postura"),
       estadoSanitario: getValorTrim("#inspeccion-sanidad") as "bueno" | "alerta" | "enferma",
-      enfermedadesDetectadas: getValorTrim("#inspeccion-enfermedades") || "Ninguna detectada",
+      enfermedadesDetectadas: getCheckbox("#inspeccion-no-evaluado")
+          ? "No evaluado"
+          : (getValorTrim("#inspeccion-enfermedades") || "Ninguna detectada"),
       notas: getValorTrim("#inspeccion-notas"),
-      esOnline: navigator.onLine,
+
     };
   }
 
@@ -139,8 +170,49 @@ export class FormularioInspeccion extends LitElement {
   }
 
   override render() {
+    const sel = this.colmenaSeleccionada;
+
     return html`
-      <form id="form-nueva-inspeccion" data-testid="form-nueva-inspeccion" class="beekeep-form" @submit=${this.handleSubmit}>
+    <form id="form-nueva-inspeccion" data-testid="form-nueva-inspeccion" class="zi-form" @submit=${this.handleSubmit}>
+
+      ${sel
+        ? html`
+            <div class="zi-chip-colmena" data-testid="inspeccion-colmena-activa">
+              <wa-icon name="cube"></wa-icon>
+              <span><strong>${sel.numeroColmena}</strong> · ${this.getApiarioName(sel.apiarioId)}</span>
+            </div>`
+        : nothing}
+
+      <div class="zi-tiles">
+        <button type="button" class="zi-tile zi-tile--brand" data-testid="tile-salud" @click=${this.irASalud}>
+          <wa-icon name="heart-pulse"></wa-icon>
+          <span>Salud de la colmena</span>
+        </button>
+        <button type="button" class="zi-tile zi-tile--ok" data-testid="tile-voz"
+                @click=${() => this.mostrarProximamente("Nota de voz", "microphone")}>
+          <span class="zi-tile__soon">Próximamente</span>
+          <wa-icon name="microphone"></wa-icon>
+          <span>Agregar nota de voz</span>
+        </button>
+        <button type="button" class="zi-tile zi-tile--info" data-testid="tile-foto"
+                @click=${() => this.mostrarProximamente("Fotos de la inspección", "camera")}>
+          <span class="zi-tile__soon">Próximamente</span>
+          <wa-icon name="camera"></wa-icon>
+          <span>Agregar foto</span>
+        </button>
+        <button type="button" class="zi-tile zi-tile--warn" data-testid="tile-mover" @click=${this.moverColmena}>
+          <wa-icon name="truck"></wa-icon>
+          <span>Mover colmena</span>
+        </button>
+      </div>
+
+      ${this.proximamente
+        ? html`<en-construccion banner titulo=${this.proximamente.titulo} icono=${this.proximamente.icono}></en-construccion>`
+        : nothing}
+
+      <div class="zi-form zi-form--card">
+        <h2 class="zi-form__section">Datos de la inspección</h2>
+
         <div class="form-group">
           <wa-select
             id="inspeccion-colmena"
@@ -150,14 +222,14 @@ export class FormularioInspeccion extends LitElement {
             required
             with-clear
             size="medium"
+            @change=${this.handleColmenaChange}
           >
             <span slot="label" class="field-label">Colmena a inspeccionar</span>
             ${this.colmenas.map(
-              (c) =>
-                html`<wa-option value=${c.id}>
-                  ${c.numeroColmena} (${this.getApiarioName(c.apiarioId)})
-                </wa-option>`
-            )}
+        (c) => html`<wa-option value=${c.id}>
+                ${c.numeroColmena} (${this.getApiarioName(c.apiarioId)})
+              </wa-option>`
+    )}
           </wa-select>
         </div>
 
@@ -190,15 +262,18 @@ export class FormularioInspeccion extends LitElement {
           </wa-select>
         </div>
 
-        <div class="form-group" style="display: flex; flex-direction: column; gap: var(--wa-space-s); padding: var(--wa-space-s) 0;">
+        <div class="zi-form__checks">
           <wa-checkbox id="inspeccion-reina" data-testid="inspeccion-reina" name="reinaVista" size="large">
-            <span style="font-weight: var(--wa-font-weight-medium); font-size: 1.05rem;">👑 Reina vista</span>
+            <span class="zi-form__check-label">👑 Reina vista</span>
           </wa-checkbox>
-
           <wa-checkbox id="inspeccion-postura" data-testid="inspeccion-postura" name="tienePostura" size="large">
-            <span style="font-weight: var(--wa-font-weight-medium); font-size: 1.05rem;">🥚 Tiene postura / Cría presente</span>
+            <span class="zi-form__check-label">🥚 Tiene postura / Cría presente</span>
           </wa-checkbox>
         </div>
+      </div>
+
+      <div class="zi-form zi-form--card" id="inspeccion-seccion-salud">
+        <h2 class="zi-form__section">Salud y observaciones</h2>
 
         <div class="form-group">
           <wa-select
@@ -224,9 +299,20 @@ export class FormularioInspeccion extends LitElement {
             placeholder="Ej: Varroa, Loque americana, etc."
             with-clear
             size="medium"
+            ?disabled=${this.noEvaluado}
           >
             <span slot="label" class="field-label">Enfermedades o plagas (opcional)</span>
           </wa-input>
+          <wa-checkbox
+            id="inspeccion-no-evaluado"
+            data-testid="inspeccion-no-evaluado"
+            name="noEvaluado"
+            size="medium"
+            style="margin-top: var(--wa-space-xs);"
+            @change=${(e: Event) => { this.noEvaluado = !!(e.target as any).checked; }}
+          >
+            No evalué enfermedades en esta visita
+          </wa-checkbox>
         </div>
 
         <div class="form-group">
@@ -240,37 +326,40 @@ export class FormularioInspeccion extends LitElement {
             size="medium"
           ></wa-textarea>
         </div>
+      </div>
 
-        <div id="inspeccion-feedback" data-testid="inspeccion-feedback" class="feedback-container" aria-live="polite">
-          ${this.feedback.render()}
-        </div>
+      <div id="inspeccion-feedback" data-testid="inspeccion-feedback" class="feedback-container" aria-live="polite">
+        ${this.feedback.render()}
+      </div>
 
-        <div class="form-actions" style="display: flex; gap: var(--wa-space-s);">
-          <wa-button
-            id="inspeccion-submit-btn"
-            data-testid="inspeccion-submit-btn"
-            type="submit"
-            variant="brand"
-            appearance="accent"
-            class="beekeep-btn-submit"
-            ?loading=${this.loading}
-          >
-            <wa-icon slot="start" name="circle-check"></wa-icon>
-            Guardar
-          </wa-button>
-          <wa-button
-            id="inspeccion-cancel-btn"
-            data-testid="inspeccion-cancel-btn"
-            type="button"
-            variant="neutral"
-            appearance="outlined"
-            @click=${() => this.navigateToListado()}
-          >
-            Volver
-          </wa-button>
-        </div>
-      </form>
-    `;
+      <div class="zi-form__actions">
+        <wa-button
+          id="inspeccion-submit-btn"
+          data-testid="inspeccion-submit-btn"
+          type="submit"
+          variant="brand"
+          appearance="accent"
+          size="large"
+          class="zi-btn-block"
+          ?loading=${this.loading}
+        >
+          <wa-icon slot="start" name="circle-check"></wa-icon>
+          Guardar
+        </wa-button>
+        <wa-button
+          id="inspeccion-cancel-btn"
+          data-testid="inspeccion-cancel-btn"
+          type="button"
+          variant="neutral"
+          appearance="outlined"
+          class="zi-btn-block"
+          @click=${() => this.navigateToListado()}
+        >
+          Volver
+        </wa-button>
+      </div>
+    </form>
+  `;
   }
 }
 

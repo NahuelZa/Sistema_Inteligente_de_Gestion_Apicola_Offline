@@ -160,7 +160,8 @@ export class FormularioTraslado extends LitElement {
 
     return html`
       <div class="wa-stack" style="gap: var(--wa-space-l);">
-        <form id="form-traslado" data-testid="form-traslado" class="beekeep-form" @submit=${this.handleSubmit}>
+        <form id="form-traslado" data-testid="form-traslado" class="zi-form zi-form--card" @submit=${this.handleSubmit}>
+          <h2 class="zi-form__section">Datos del traslado</h2>
           <div class="form-group">
             <wa-select id="traslado-colmena" data-testid="traslado-colmena" name="colmenaId" placeholder="Seleccioná una o más colmenas" required with-clear size="m" multiple .value=${this.selectedColmenas} @change=${this.handleColmenaChange}>
               <span slot="label" class="field-label">Colmenas</span>
@@ -200,8 +201,8 @@ export class FormularioTraslado extends LitElement {
             ${this.feedback.render()}
           </div>
 
-          <div class="form-actions" style="display: flex; gap: var(--wa-space-s);">
-            <wa-button id="traslado-submit-btn" data-testid="traslado-submit-btn" type="submit" variant="brand" appearance="accent" class="beekeep-btn-submit" ?loading=${this.loading}>
+          <div class="zi-form__actions">
+            <wa-button id="traslado-submit-btn" data-testid="traslado-submit-btn" type="submit" variant="brand" appearance="accent" cclass="zi-btn-block" ?loading=${this.loading}>
               <wa-icon slot="start" name="truck"></wa-icon>
               Registrar traslado
             </wa-button>
@@ -212,11 +213,13 @@ export class FormularioTraslado extends LitElement {
               variant="neutral"
               appearance="outlined"
               @click=${() => this.navigateToListado()}
+              class="zi-btn-block"
             >
               Volver
             </wa-button>
           </div>
         </form>
+        
 
       </div>
     `;
