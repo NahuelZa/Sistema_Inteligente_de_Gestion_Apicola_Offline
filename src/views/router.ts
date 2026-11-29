@@ -15,6 +15,8 @@ import "./inspeccion/formulario-inspeccion";
 import "./home/home-view";
 import "./login/login-view";
 import "./components/sync-indicator";
+import "./components/en-construccion.ts";
+import "./components/app-nav";
 import {customElement} from "lit/decorators.js";
 import type {ModeloBase} from "../models";
 
@@ -27,15 +29,18 @@ export type {ViewType};
 export class AppRouter extends LitElement {
     static override properties = {
         currentView: {type: String},
+        currentPath: {type: String},
     };
 
     private currentView: ViewType;
+    private currentPath: string;
     private apiariosController = new FirestoreController(this, apiarioService);
     private colmenasController = new FirestoreController(this, colmenaService);
 
     constructor() {
         super();
         this.currentView = VIEWS.LISTADO_APIARIOS;
+        this.currentPath = window.location.pathname;
     }
 
     private router = new Router(this, [
@@ -118,6 +123,17 @@ export class AppRouter extends LitElement {
             enter: () => this.requireAuth(() => this.setView(VIEWS.LISTADO_APIARIOS)),
         },
         {
+            path: ROUTES.MAS,
+            render: () => html`
+                <en-construccion
+                        titulo="Más opciones"
+                        descripcion="Acá vas a encontrar Tareas, Calendario, Reportes y Configuración."
+                        icono="ellipsis"
+                        sin-volver
+                ></en-construccion>`,
+            enter: () => this.requireAuthAndSetView(VIEWS.MAS),
+        },
+        {
             path: `${ROUTES.TRASLADO}/:id`,
             render: ({id}) =>
                 html`
@@ -176,6 +192,7 @@ export class AppRouter extends LitElement {
 
     private setView(view: ViewType): boolean {
         this.currentView = view;
+        this.currentPath = window.location.pathname;
         return true;
     }
 
@@ -191,32 +208,37 @@ export class AppRouter extends LitElement {
     }
 
     override render() {
+        const conNav = this.currentView !== VIEWS.LOGIN;
+
         return html`
-            <wa-page>
-                <header slot="header" class="wa-stack view-header" style="gap: var(--wa-space-xs);">
-                    <div class="wa-cluster wa-align-items-center wa-justify-content-between"
-                         style="width: 100%; padding-top: var(--wa-space-xs);">
-                        <h1
-                                class="wa-cluster wa-heading-xl wa-font-weight-bold"
-                                id="${this.currentView}-view-title"
-                                style="margin: 0; display: flex; align-items: center; gap: var(--wa-space-xs);"
-                        >
-                            <span>🐝</span>
-                            <span>${this.getViewTitle()}</span>
-                        </h1>
+            <div class="zi-shell ${conNav ? "" : "zi-shell--sin-nav"}">
+                ${conNav ? html`
+                    <app-nav .path=${this.currentPath}></app-nav>` : nothing}
 
-                        ${this.loggedInOnly()}
+                <div class="zi-shell__main">
+                    ${conNav ? html`
+                        <header class="wa-stack view-header" style="gap: var(--wa-space-xs);">
+                            <div class="wa-cluster wa-align-items-center wa-justify-content-between"
+                                 style="width: 100%; padding-top: var(--wa-space-xs);">
+                                <h1
+                                        class="wa-cluster wa-heading-xl wa-font-weight-bold"
+                                        id="${this.currentView}-view-title"
+                                        style="margin: 0; display: flex; align-items: center; gap: var(--wa-space-xs);"
+                                >
+                                    <span>🐝</span>
+                                    <span>${this.getViewTitle()}</span>
+                                </h1>
 
-                    </div>
-                </header>
-                <main
-                        class="wa-stack"
-                        style="padding: var(--wa-space-xl) var(--wa-space-l); width: 100%; flex: 1;"
-                >
-                    ${this.router.outlet()}
-                </main>
+                                ${this.loggedInOnly()}
 
-            </wa-page>
+                            </div>
+                        </header>
+                    ` : nothing}
+                    <main class="wa-stack zi-shell__content ${conNav ? "" : "zi-shell__content--login"}">
+                        ${this.router.outlet()}
+                    </main>
+                </div>
+            </div>
         `;
     }
 
@@ -256,6 +278,9 @@ export class AppRouter extends LitElement {
             case VIEWS.LISTADO_INSPECCIONES:
                 return "Inspecciones de Campo";
             case VIEWS.LISTADO_APIARIOS:
+                return "Apiarios";
+            case VIEWS.MAS:
+                return "Más";
             default:
                 return "Apiarios";
         }

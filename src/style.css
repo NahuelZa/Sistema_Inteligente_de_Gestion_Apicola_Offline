@@ -1,15 +1,57 @@
 @import '@awesome.me/webawesome/dist/styles/webawesome.css';
 
 :root {
-  /* Web Awesome Brand Theming & Tokens */
-  --wa-color-brand: #FAB81E;
-  --wa-color-brand-fill-loud: #FAB81E;
-  --wa-color-brand-on-loud: #18181B;
-  --wa-color-brand-border-loud: #FAB81E;
-  --wa-color-focus: #FAB81E;
-  --wa-form-control-activated-color: #FAB81E;
-  --wa-form-control-border-radius: var(--wa-border-radius-m);
-  --wa-form-control-required-content-color: #DC2626;
+  /* Marca */
+  --zi-brand: #FAB81E;
+  --zi-brand-strong: #E8A30C;      /* hover / presionado */
+  --zi-brand-soft: #FFF3D1;        /* fondos suaves, botones secundarios */
+  --zi-on-brand: #18181B;          /* texto sobre amarillo */
+
+
+  /* Superficies */
+  --zi-bg: #F7F7F4;                /* fondo de la app */
+  --zi-surface: #FFFFFF;           /* tarjetas */
+  --zi-sidebar: #141414;           /* barra lateral de escritorio */
+  --zi-border: #E8E8E3;
+
+  /* Texto */
+  --zi-text: #18181B;
+  --zi-text-soft: #6B6B66;
+
+  /* Estados (los usan los badges: Activa, En revisión, Sin reina...) */
+  --zi-ok: #16A34A;     --zi-ok-soft: #DCFCE7;
+  --zi-warn: #D97706;   --zi-warn-soft: #FEF3C7;
+  --zi-danger: #DC2626; --zi-danger-soft: #FEE2E2;
+  --zi-info: #2563EB;   --zi-info-soft: #DBEAFE;
+
+  /* Forma */
+  --zi-radius-s: 8px;
+  --zi-radius-m: 12px;
+  --zi-radius-l: 16px;
+  --zi-shadow: 0 1px 2px rgba(20, 20, 20, 0.04), 0 4px 12px rgba(20, 20, 20, 0.06);
+
+  /* Tipografía */
+  --zi-font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* ===== Puente: Web Awesome toma nuestros tokens ===== */
+  --wa-font-family-body: var(--zi-font);
+  --wa-font-family-heading: var(--zi-font);
+
+  --wa-color-brand: var(--zi-brand);
+  --wa-color-brand-fill-loud: var(--zi-brand);
+  --wa-color-brand-fill-quiet: var(--zi-brand-soft);
+  --wa-color-brand-on-loud: var(--zi-on-brand);
+  --wa-color-brand-border-loud: var(--zi-brand);
+  --wa-color-focus: var(--zi-brand);
+  --wa-form-control-activated-color: var(--zi-brand);
+  --wa-form-control-required-content-color: var(--zi-danger);
+  --wa-form-control-border-radius: var(--zi-radius-m);
+
+  --wa-color-surface-default: var(--zi-surface);
+  --wa-color-surface-lowered: var(--zi-bg);
+  --wa-color-surface-border: var(--zi-border);
+  --wa-color-text-normal: var(--zi-text);
+  --wa-color-text-quiet: var(--zi-text-soft);
 }
 
 html,
@@ -63,4 +105,401 @@ inspecciones-listado
 
 .beekeep-btn-submit {
   width: 100%;
+}
+/* ===== Base ===== */
+body {
+  background: var(--zi-bg);
+  color: var(--zi-text);
+  font-family: var(--zi-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Tarjetas: más redondeadas y con sombra suave */
+wa-card {
+  --border-radius: var(--zi-radius-l);
+  --border-color: var(--zi-border);
+  box-shadow: var(--zi-shadow);
+}
+
+/* Botones: la primaria amarilla con texto oscuro, como en el diseño */
+wa-button[variant="brand"]::part(base) {
+  font-weight: 600;
+}
+
+/* Badges tipo "pastilla" */
+wa-badge {
+  --pill-border-radius: 999px;
+}
+/* ===== Cartel "En construcción" ===== */
+en-construccion {
+  display: block;
+  width: 100%;
+}
+
+.zi-construccion__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--wa-space-s);
+  padding: var(--wa-space-xl) var(--wa-space-l);
+}
+
+.zi-construccion__icono {
+  display: grid;
+  place-items: center;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: var(--zi-brand-soft);
+  color: var(--zi-warn);
+  font-size: 2rem;
+}
+
+.zi-construccion__titulo {
+  margin: var(--wa-space-xs) 0 0;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.zi-construccion__texto {
+  margin: 0 0 var(--wa-space-s);
+  max-width: 32ch;
+  color: var(--zi-text-soft);
+}
+
+.zi-construccion-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-xs);
+  padding: var(--wa-space-xs) var(--wa-space-s);
+  border: 1px dashed var(--zi-warn);
+  border-radius: var(--zi-radius-m);
+  background: var(--zi-warn-soft);
+  color: #92400E;
+  font-size: 0.875rem;
+}
+/* ===== Marco de la app ===== */
+.zi-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.zi-shell__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.zi-shell__content {
+  flex: 1;
+  width: 100%;
+  box-sizing: border-box;
+  padding: var(--wa-space-l);
+  /* deja lugar para la barra inferior en celular */
+  padding-bottom: calc(88px + env(safe-area-inset-bottom));
+}
+
+.zi-shell--sin-nav .zi-shell__content {
+  padding-bottom: var(--wa-space-l);
+}
+
+/* ===== Navegación: modo celular (barra inferior) ===== */
+app-nav {
+  display: contents;
+}
+
+.zi-nav {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 50;
+  background: var(--zi-surface);
+  border-top: 1px solid var(--zi-border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.zi-nav__brand {
+  display: none;
+}
+
+.zi-nav__list {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.zi-nav__list li {
+  flex: 1;
+}
+
+.zi-nav__item {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 4px;
+  font-size: 0.7rem;
+  color: var(--zi-text-soft);
+  cursor: pointer;
+}
+
+.zi-nav__item wa-icon {
+  font-size: 1.3rem;
+}
+
+.zi-nav__item:focus-visible {
+  outline: 2px solid var(--zi-brand);
+  outline-offset: -2px;
+}
+
+.zi-nav__item[aria-current="page"] {
+  color: var(--zi-text);
+  font-weight: 600;
+}
+
+.zi-nav__item[aria-current="page"] wa-icon {
+  color: var(--zi-brand-strong);
+}
+
+/* ===== Navegación: modo escritorio (barra lateral oscura) ===== */
+@media (min-width: 900px) {
+  .zi-shell {
+    flex-direction: row;
+  }
+
+  .zi-shell__content {
+    padding-bottom: var(--wa-space-l);
+  }
+
+  .zi-nav {
+    inset: auto;
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    flex-shrink: 0;
+    width: 240px;
+    height: 100vh;
+    box-sizing: border-box;
+    padding: var(--wa-space-l) var(--wa-space-m);
+    background: var(--zi-sidebar);
+    border-top: 0;
+  }
+
+  .zi-nav__brand {
+    display: flex;
+    align-items: center;
+    gap: var(--wa-space-s);
+    margin-bottom: var(--wa-space-l);
+    color: #fff;
+  }
+
+  .zi-nav__brand-logo {
+    font-size: 2rem;
+  }
+
+  .zi-nav__brand small {
+    display: block;
+    color: #A1A1AA;
+    font-size: 0.75rem;
+  }
+
+  .zi-nav__list {
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .zi-nav__item {
+    flex-direction: row;
+    gap: var(--wa-space-s);
+    padding: 10px 14px;
+    font-size: 0.95rem;
+    color: #D4D4D8;
+    border-radius: var(--zi-radius-m);
+  }
+
+  .zi-nav__item:hover {
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .zi-nav__item[aria-current="page"] {
+    background: var(--zi-brand);
+    color: var(--zi-on-brand);
+  }
+
+  .zi-nav__item[aria-current="page"] wa-icon {
+    color: var(--zi-on-brand);
+  }
+}
+/* ===== Formularios (base reutilizable) ===== */
+.zi-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-m);
+}
+
+.zi-form__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-s);
+  margin-top: var(--wa-space-xs);
+}
+
+.zi-btn-block {
+  width: 100%;
+}
+
+/* ===== Login ===== */
+login-view {
+  display: block;
+  width: 100%;
+}
+
+/* Quita el padding del shell cuando estamos en login para que la foto llegue a los bordes */
+.zi-shell--sin-nav .zi-shell__content,
+.zi-shell__content--login {
+  padding: 0;
+}
+
+.zi-login {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+          radial-gradient(circle at 20% 15%, rgba(250, 184, 30, 0.25), transparent 45%),
+          linear-gradient(160deg, #2b1d03 0%, #5c4005 55%, #8a5f06 100%);
+}
+
+.zi-login__imagen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.zi-login::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+          to bottom,
+          rgba(18, 12, 2, 0.42) 0%,
+          rgba(18, 12, 2, 0.62) 55%,
+          rgba(18, 12, 2, 0.85) 100%
+  );
+  z-index: -1;
+  pointer-events: none;
+}
+
+.zi-login > :not(.zi-login__imagen) {
+  position: relative;
+  z-index: 1;
+}
+
+.zi-login__hero {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--wa-space-2xs);
+  padding: var(--wa-space-2xl) var(--wa-space-l) var(--wa-space-m);
+  text-align: center;
+  color: #fff;
+}
+
+.zi-login__logo {
+  font-size: 3.5rem;
+  line-height: 1;
+}
+
+.zi-login__marca {
+  margin: 0;
+  font-size: 2.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--zi-brand);
+}
+
+.zi-login__tagline {
+  margin: 0;
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.zi-login__panel {
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding: var(--wa-space-m) var(--wa-space-l) var(--wa-space-2xl);
+}
+
+.zi-login__card {
+  width: 100%;
+  max-width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-m);
+}
+
+.zi-login__titulo {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.zi-login__subtitulo {
+  margin: var(--wa-space-3xs) 0 0;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Labels y botón secundario legibles sobre el fondo oscuro */
+.zi-login .field-label {
+  color: rgba(255, 255, 255, 0.92);
+  font-weight: 500;
+}
+
+.zi-login wa-button[variant="neutral"][appearance="outlined"]::part(base) {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+  color: #fff;
+  backdrop-filter: blur(6px);
+}
+
+.zi-login wa-button[variant="neutral"][appearance="outlined"]::part(base):hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+
+
+@media (min-width: 900px) {
+  .zi-login {
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .zi-login__hero {
+    padding-top: var(--wa-space-2xl);
+  }
+
+  .zi-login__panel {
+    margin-top: 0;
+    border-radius: 0;
+    padding-bottom: var(--wa-space-2xl);
+  }
 }

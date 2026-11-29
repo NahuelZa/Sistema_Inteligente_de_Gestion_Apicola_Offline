@@ -8,6 +8,7 @@ export const VIEWS = {
   LISTADO_COLMENAS: "colmenas",
   LISTADO_INSPECCIONES: "inspecciones",
   LISTADO: "apiarios",
+  MAS: "mas",
 } as const;
 
 export type ViewType = (typeof VIEWS)[keyof typeof VIEWS];
@@ -27,6 +28,7 @@ export const ROUTES = {
   LISTADO_COLMENAS: "/colmenas",
   LISTADO_INSPECCIONES: "/inspecciones",
   LISTADO: "/listado",
+  MAS: "/mas"
 } as const;
 
 export const COLLECTIONS = {

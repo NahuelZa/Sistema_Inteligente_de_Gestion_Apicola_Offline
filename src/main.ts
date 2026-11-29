@@ -1,4 +1,5 @@
 import './style.css';
+import '@fontsource-variable/inter';
 
 // Import Web Awesome components
 import '@awesome.me/webawesome/dist/components/page/page.js';

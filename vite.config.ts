@@ -7,8 +7,8 @@ export default defineConfig({
             registerType: 'autoUpdate',
             includeAssets: ['favicon.svg', 'icons.svg'],
             manifest: {
-                name: 'BeeKeep - Gestión Apícola',
-                short_name: 'BeeKeep',
+                name: 'Ziumeñ - Gestión Apícola',
+                short_name: 'Ziumeñ',
                 description: 'PWA para gestión de apiarios y colmenas',
                 theme_color: '#FAB81E',
                 background_color: '#FFFFFF',
