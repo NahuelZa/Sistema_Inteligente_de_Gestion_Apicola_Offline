@@ -4,11 +4,13 @@ import type {ApiarioModel} from "../../../models/apiario.model";
 import type {ModeloBase} from "../../../models";
 
 /**
- * Componente para mostrar una tarjeta individual de Apiario.
+ * Fila de apiario para el listado "Mis apiarios".
+ * Recibe los datos por propiedades y avisa lo que hace el usuario por eventos.
  */
 @customElement("apiario-card")
 export class ApiarioCard extends LitElement {
     @property({type: Object}) apiario!: ModeloBase;
+    @property({type: Number, attribute: "colmenas-count"}) colmenasCount = 0;
     @property({type: Boolean}) deleting = false;
 
     override createRenderRoot() {
@@ -29,59 +31,62 @@ export class ApiarioCard extends LitElement {
         if (!this.apiario) return nothing;
 
         const a = this.apiario as ApiarioModel;
-        const esInactivo = !a.esActivo();
+        const inactivo = !a.esActivo();
+        const n = this.colmenasCount;
 
         return html`
-        <wa-card id="card-apiario-${a.id}">
-            <div slot="header" class="wa-cluster wa-gap-xs wa-align-items-center">
-                <wa-icon name="cubes-stacked" style="color: var(--wa-color-brand); font-size: 1.15rem;"></wa-icon>
-                <strong class="wa-heading-s">${a.nombre}</strong>
-                ${esInactivo ? html`<wa-badge variant="danger" appearance="accent" size="small">Inactivo</wa-badge>` : nothing}
-            </div>
-            <div slot="header-actions">
-                <document-sync-status .documento=${this.apiario}></document-sync-status>
-                <wa-badge  variant="brand" appearance="accent">Apiario</wa-badge>
-            </div>
-
-            <div class="wa-stack wa-gap-xs">
-                <div class="wa-cluster wa-gap-xs wa-align-items-center wa-body-s wa-color-text-normal">
-                    <wa-icon name="location-dot" class="wa-color-text-quiet"></wa-icon>
-                    <span><strong>Ubicación:</strong> ${a.ubicacion}</span>
-                </div>
-                <div class="wa-cluster wa-gap-xs wa-align-items-center wa-body-s wa-color-text-normal">
-                    <wa-icon name="note-sticky" class="wa-color-text-quiet"></wa-icon>
-                    <span>${a.notas}</span>
-                </div>
-                <div class="wa-cluster wa-gap-xs wa-align-items-center wa-caption-s wa-color-text-quiet">
-                    <wa-icon name="calendar" class="wa-color-text-quiet"></wa-icon>
-                    <span>
-              ${new Date(a.createdAtLocal!).toLocaleDateString("es-AR", {
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                })}
-            </span>
-                </div>
-            </div>
-
-            <wa-button
-                    slot="footer"
-                    variant="danger"
-                    appearance="filled"
-                    size="small"
-                    ?loading=${this.deleting}
-                    @click=${this.handleDelete}
+            <article
+                    class="zi-item ${inactivo ? "zi-item--inactivo" : ""}"
+                    id="card-apiario-${a.id}"
+                    data-testid="card-apiario"
             >
-                <wa-icon slot="start" name="trash"></wa-icon>
-                ${esInactivo ? 'Activar' : 'Inactivar'}
-            </wa-button>
-        </wa-card>
-    `;
-        }
+                <div class="zi-item__thumb">
+                    <wa-icon name="cubes-stacked"></wa-icon>
+                </div>
+
+                <div class="zi-item__info">
+                    <div class="zi-item__titulo">
+                        <strong>${a.nombre}</strong>
+                        ${inactivo
+                                ? html`<wa-badge variant="danger" appearance="accent" size="small">Inactivo</wa-badge>`
+                                : nothing}
+                    </div>
+                    <div class="zi-item__meta">
+                        <wa-icon name="location-dot"></wa-icon>
+                        <span>${a.ubicacion || "Sin ubicación"}</span>
+                    </div>
+                    <div class="zi-item__meta">
+                        <wa-icon name="cube"></wa-icon>
+                        <span>${n} ${n === 1 ? "colmena" : "colmenas"}</span>
+                    </div>
+                    ${a.notas
+                            ? html`
+                            <div class="zi-item__meta">
+                                <wa-icon name="note-sticky"></wa-icon>
+                                <span>${a.notas}</span>
+                            </div>`
+                            : nothing}
+                </div>
+
+                <div class="zi-item__side">
+                    <document-sync-status .documento=${this.apiario}></document-sync-status>
+                    <wa-button
+                            size="small"
+                            variant="neutral"
+                            appearance="outlined"
+                            ?loading=${this.deleting}
+                            @click=${this.handleDelete}
+                    >
+                        ${inactivo ? "Activar" : "Inactivar"}
+                    </wa-button>
+                </div>
+            </article>
+        `;
+    }
 }
 
 declare global {
-  interface HTMLElementTagNameMap {
-    "apiario-card": ApiarioCard;
-  }
+    interface HTMLElementTagNameMap {
+        "apiario-card": ApiarioCard;
+    }
 }

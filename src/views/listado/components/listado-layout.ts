@@ -129,7 +129,7 @@ export class ListadoLayout extends LitElement {
         @listado-create=${this.handleCreate}
         @listado-toggle-inactive=${this.handleToggleInactive}
       ></listado-toolbar>
-      <div class="wa-stack wa-gap-m">
+      <div class="zi-grid">
         ${this.filteredItems.map((item) => this.renderItem!(item))}
       </div>
     `;

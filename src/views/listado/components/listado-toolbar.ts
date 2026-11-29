@@ -23,6 +23,7 @@ export class ListadoToolbar extends LitElement {
   @property({type: String}) showInactiveLabel = "Mostrar inactivos";
   @property({type: String}) showInactiveHint = "";
   @property({type: Boolean}) showInactive = false;
+  @property({type: Boolean, attribute: "hide-inactive-toggle"}) hideInactiveToggle = false;
 
   override createRenderRoot() {
     return this;
@@ -48,14 +49,17 @@ export class ListadoToolbar extends LitElement {
   override render() {
     return html`
       <div class="wa-split wa-align-items-center">
-        <wa-checkbox
-          hint="${this.showInactiveHint}"
-          ?checked=${this.showInactive}
-          @change=${this.handleToggleInactive}
-        >
-          <wa-icon slot="start" name="eye"></wa-icon>
-          ${this.showInactiveLabel}
-        </wa-checkbox>
+        ${this.hideInactiveToggle
+            ? html`<span></span>`
+            : html`
+      <wa-checkbox
+        hint="${this.showInactiveHint}"
+        ?checked=${this.showInactive}
+        @change=${this.handleToggleInactive}
+      >
+        <wa-icon slot="start" name="eye"></wa-icon>
+        ${this.showInactiveLabel}
+      </wa-checkbox>`}
         <wa-button
           id="${this.newButtonTestId}"
           data-testid="${this.newButtonTestId}"

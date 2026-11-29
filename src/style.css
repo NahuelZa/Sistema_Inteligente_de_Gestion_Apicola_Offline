@@ -503,3 +503,161 @@ login-view {
     padding-bottom: var(--wa-space-2xl);
   }
 }
+
+/* ===== Listados ===== */
+apiarios-listado,
+colmenas-listado,
+inspecciones-listado {
+  max-width: 960px;
+}
+
+listado-toolbar {
+  display: block;
+  margin-bottom: var(--wa-space-m);
+}
+
+.zi-search {
+  margin-bottom: var(--wa-space-m);
+}
+
+.zi-sin-resultados {
+  text-align: center;
+  color: var(--zi-text-soft);
+  padding: var(--wa-space-xl) 0;
+}
+
+.zi-grid {
+  display: grid;
+  gap: var(--wa-space-m);
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 900px) {
+  .zi-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ===== Fila de ítem (apiarios y, más adelante, colmenas) ===== */
+.zi-item {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-m);
+  padding: var(--wa-space-s) var(--wa-space-m);
+  background: var(--zi-surface);
+  border: 1px solid var(--zi-border);
+  border-radius: var(--zi-radius-l);
+  box-shadow: var(--zi-shadow);
+}
+
+.zi-item--inactivo {
+  opacity: 0.65;
+}
+
+.zi-item__thumb {
+  flex: 0 0 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--zi-radius-m);
+  background: var(--zi-brand-soft);
+  color: var(--zi-brand-strong);
+  font-size: 1.5rem;
+}
+
+.zi-item__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zi-item__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-xs);
+  flex-wrap: wrap;
+}
+
+.zi-item__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-2xs);
+  font-size: 0.8rem;
+  color: var(--zi-text-soft);
+}
+
+.zi-item__meta span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zi-item__side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--wa-space-2xs);
+}
+/* ===== Filtros tipo "chip" ===== */
+.zi-chips {
+  display: flex;
+  gap: var(--wa-space-xs);
+  flex-wrap: wrap;
+  margin-bottom: var(--wa-space-m);
+}
+
+.zi-chip {
+  all: unset;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border: 1px solid var(--zi-border);
+  border-radius: 999px;
+  background: var(--zi-surface);
+  color: var(--zi-text-soft);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.zi-chip[aria-pressed="true"] {
+  background: var(--zi-text);
+  border-color: var(--zi-text);
+  color: #fff;
+}
+
+.zi-chip:focus-visible {
+  outline: 2px solid var(--zi-brand);
+  outline-offset: 2px;
+}
+
+.zi-chip__n {
+  font-size: 0.75rem;
+  opacity: 0.7;
+}
+
+/* ===== Fila de ítem: filas completas (acciones y contenido expandido) ===== */
+.zi-item {
+  flex-wrap: wrap;
+}
+
+.zi-item__acciones {
+  flex: 1 1 100%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wa-space-xs);
+  padding-top: var(--wa-space-xs);
+  border-top: 1px solid var(--zi-border);
+}
+
+.zi-item__extra {
+  flex: 1 1 100%;
+}
+
+/* Si una tarjeta expande el historial, no estira a la de al lado */
+.zi-grid {
+  align-items: start;
+}
