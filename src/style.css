@@ -747,3 +747,316 @@ listado-toolbar {
   font-size: 0.65rem;
   font-weight: 600;
 }
+/* ===== Inicio ===== */
+inicio-view {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.zi-inicio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-l);
+}
+
+.zi-inicio__titulo {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.zi-inicio__fecha {
+  margin: 2px 0 0;
+  color: var(--zi-text-soft);
+  text-transform: capitalize;
+}
+
+.zi-inicio__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wa-space-s);
+}
+
+/* Tarjetas de contadores */
+.zi-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--wa-space-m);
+}
+
+@media (min-width: 900px) {
+  .zi-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.zi-stat {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--wa-space-m);
+  background: var(--zi-surface);
+  border: 1px solid var(--zi-border);
+  border-radius: var(--zi-radius-l);
+  box-shadow: var(--zi-shadow);
+  cursor: pointer;
+}
+
+.zi-stat:focus-visible {
+  outline: 2px solid var(--zi-brand);
+  outline-offset: 2px;
+}
+
+.zi-stat__icono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--wa-space-2xs);
+  border-radius: var(--zi-radius-m);
+  font-size: 1.25rem;
+}
+
+.zi-stat__icono--brand { background: var(--zi-brand-soft); color: #92400E; }
+.zi-stat__icono--ok    { background: var(--zi-ok-soft);    color: #166534; }
+.zi-stat__icono--info  { background: var(--zi-info-soft);  color: #1E40AF; }
+.zi-stat__icono--warn  { background: var(--zi-warn-soft);  color: #92400E; }
+
+.zi-stat__valor {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.zi-stat__etiqueta {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.zi-stat__detalle {
+  font-size: 0.75rem;
+  color: var(--zi-text-soft);
+}
+
+/* Panel de últimas actividades */
+.zi-panel {
+  padding: var(--wa-space-m);
+  background: var(--zi-surface);
+  border: 1px solid var(--zi-border);
+  border-radius: var(--zi-radius-l);
+  box-shadow: var(--zi-shadow);
+}
+
+.zi-panel__titulo {
+  margin: 0 0 var(--wa-space-xs);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.zi-actividades {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.zi-actividad {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-m);
+  padding: var(--wa-space-s) 0;
+  border-top: 1px solid var(--zi-border);
+}
+
+.zi-actividad:first-child {
+  border-top: 0;
+}
+
+.zi-actividad__icono {
+  flex: 0 0 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+
+.zi-actividad__icono--inspeccion { background: var(--zi-brand-soft); color: #92400E; }
+.zi-actividad__icono--traslado   { background: var(--zi-info-soft);  color: #1E40AF; }
+
+.zi-actividad__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.zi-actividad__titulo {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.zi-actividad__detalle {
+  font-size: 0.8rem;
+  color: var(--zi-text-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}/* ===== Inicio ===== */
+inicio-view {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.zi-inicio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-l);
+}
+
+.zi-inicio__titulo {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.zi-inicio__fecha {
+  margin: 2px 0 0;
+  color: var(--zi-text-soft);
+  text-transform: capitalize;
+}
+
+.zi-inicio__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--wa-space-s);
+}
+
+/* Tarjetas de contadores */
+.zi-stats {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--wa-space-m);
+}
+
+@media (min-width: 900px) {
+  .zi-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.zi-stat {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--wa-space-m);
+  background: var(--zi-surface);
+  border: 1px solid var(--zi-border);
+  border-radius: var(--zi-radius-l);
+  box-shadow: var(--zi-shadow);
+  cursor: pointer;
+}
+
+.zi-stat:focus-visible {
+  outline: 2px solid var(--zi-brand);
+  outline-offset: 2px;
+}
+
+.zi-stat__icono {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: var(--wa-space-2xs);
+  border-radius: var(--zi-radius-m);
+  font-size: 1.25rem;
+}
+
+.zi-stat__icono--brand { background: var(--zi-brand-soft); color: #92400E; }
+.zi-stat__icono--ok    { background: var(--zi-ok-soft);    color: #166534; }
+.zi-stat__icono--info  { background: var(--zi-info-soft);  color: #1E40AF; }
+.zi-stat__icono--warn  { background: var(--zi-warn-soft);  color: #92400E; }
+
+.zi-stat__valor {
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.zi-stat__etiqueta {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.zi-stat__detalle {
+  font-size: 0.75rem;
+  color: var(--zi-text-soft);
+}
+
+/* Panel de últimas actividades */
+.zi-panel {
+  padding: var(--wa-space-m);
+  background: var(--zi-surface);
+  border: 1px solid var(--zi-border);
+  border-radius: var(--zi-radius-l);
+  box-shadow: var(--zi-shadow);
+}
+
+.zi-panel__titulo {
+  margin: 0 0 var(--wa-space-xs);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.zi-actividades {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.zi-actividad {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-m);
+  padding: var(--wa-space-s) 0;
+  border-top: 1px solid var(--zi-border);
+}
+
+.zi-actividad:first-child {
+  border-top: 0;
+}
+
+.zi-actividad__icono {
+  flex: 0 0 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 1.1rem;
+}
+
+.zi-actividad__icono--inspeccion { background: var(--zi-brand-soft); color: #92400E; }
+.zi-actividad__icono--traslado   { background: var(--zi-info-soft);  color: #1E40AF; }
+
+.zi-actividad__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.zi-actividad__titulo {
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.zi-actividad__detalle {
+  font-size: 0.8rem;
+  color: var(--zi-text-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

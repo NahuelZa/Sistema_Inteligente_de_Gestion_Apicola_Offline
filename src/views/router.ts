@@ -17,6 +17,7 @@ import "./login/login-view";
 import "./components/sync-indicator";
 import "./components/en-construccion.ts";
 import "./components/app-nav";
+import "./inicio/inicio-view";
 import {customElement} from "lit/decorators.js";
 import type {ModeloBase} from "../models";
 
@@ -53,9 +54,11 @@ export class AppRouter extends LitElement {
         {
             path: ROUTES.HOME,
             render: () => html`
-                <home-view></home-view>`,
-            enter: () =>
-                this.requireAuthAndSetView(VIEWS.LISTADO_APIARIOS)
+                <inicio-view
+                        .apiarios=${this.apiariosController.value}
+                        .colmenas=${this.colmenasController.value}
+                ></inicio-view>`,
+            enter: () => this.requireAuthAndSetView(VIEWS.INICIO),
         },
         {
             path: ROUTES.APIARIO,
@@ -281,6 +284,8 @@ export class AppRouter extends LitElement {
                 return "Apiarios";
             case VIEWS.MAS:
                 return "Más";
+            case VIEWS.INICIO:
+                return "Inicio";
             default:
                 return "Apiarios";
         }

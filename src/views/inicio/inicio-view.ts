@@ -1,0 +1,273 @@
+import {html, LitElement, nothing} from "lit";
+import {customElement, property} from "lit/decorators.js";
+import {ROUTES} from "../../constants";
+import {dispatchNavigate} from "../../utils";
+import {authService, inspeccionService, trasladoService} from "../../services";
+import {FirestoreController} from "../../controllers";
+import type {
+    ApiarioModel,
+    ColmenaModel,
+    HistorialTrasladoModel,
+    InspeccionModel,
+    ModeloBase,
+} from "../../models";
+
+type EstadoSanitario = InspeccionModel["estadoSanitario"];
+
+interface Actividad {
+    id: string;
+    tipo: "inspeccion" | "traslado";
+    orden: string;
+    titulo: string;
+    detalle: string;
+    estado?: EstadoSanitario;
+}
+
+const ESTADOS: Record<EstadoSanitario, { label: string; variant: string }> = {
+    bueno: {label: "Bueno", variant: "success"},
+    alerta: {label: "Alerta", variant: "warning"},
+    enferma: {label: "Enferma", variant: "danger"},
+};
+
+/**
+ * Pantalla de Inicio: resumen del apiario del usuario.
+ * Recibe apiarios y colmenas por propiedades (los carga el router) y carga
+ * por su cuenta inspecciones y traslados. No escribe nada: solo lee.
+ */
+@customElement("inicio-view")
+export class InicioView extends LitElement {
+    @property({type: Array}) apiarios: ModeloBase[] = [];
+    @property({type: Array}) colmenas: ModeloBase[] = [];
+
+    private inspeccionesListas = false;
+    private trasladosListos = false;
+
+    private inspeccionesCtrl = new FirestoreController(this, inspeccionService, {
+        onSuccess: () => { this.inspeccionesListas = true; },
+    });
+    private trasladosCtrl = new FirestoreController(this, trasladoService, {
+        onSuccess: () => { this.trasladosListos = true; },
+    });
+
+    override createRenderRoot() {
+        return this;
+    }
+
+    // ---------- Datos derivados ----------
+
+    private get apiariosActivos(): ApiarioModel[] {
+        return (this.apiarios as ApiarioModel[]).filter((a) => a.esActivo());
+    }
+
+    private get colmenasActivas(): ColmenaModel[] {
+        return (this.colmenas as ColmenaModel[]).filter((c) => c.esActivo());
+    }
+
+    private get inspeccionesActivas(): InspeccionModel[] {
+        return (this.inspeccionesCtrl.value as InspeccionModel[]).filter((i) => i.esActivo());
+    }
+
+    private nombreApiario(id?: string): string {
+        const a = (this.apiarios as ApiarioModel[]).find((x) => x.id === id);
+        return a ? a.nombre : "Apiario no encontrado";
+    }
+
+    private numeroColmena(id: string): string {
+        const c = (this.colmenas as ColmenaModel[]).find((x) => x.id === id);
+        return c ? c.numeroColmena : "—";
+    }
+
+    private fechaDesdeHaceDias(dias: number): string {
+        const d = new Date();
+        d.setDate(d.getDate() - dias);
+        return d.toLocaleDateString("sv-SE"); // formato AAAA-MM-DD en hora local
+    }
+
+    private inspeccionesRecientes(): number {
+        const desde = this.fechaDesdeHaceDias(30);
+        return this.inspeccionesActivas.filter((i) => i.fecha >= desde).length;
+    }
+
+    /** Colmenas activas cuya última inspección no fue "bueno". */
+    private colmenasEnAlerta(): number {
+        const ultima = new Map<string, InspeccionModel>();
+        for (const i of this.inspeccionesActivas) {
+            const previa = ultima.get(i.colmenaId);
+            const clave = `${i.fecha}|${i.createdAtLocal}`;
+            if (!previa || clave > `${previa.fecha}|${previa.createdAtLocal}`) {
+                ultima.set(i.colmenaId, i);
+            }
+        }
+        const activas = new Set(this.colmenasActivas.map((c) => c.id));
+        let cantidad = 0;
+        for (const [colmenaId, inspeccion] of ultima) {
+            if (activas.has(colmenaId) && inspeccion.estadoSanitario !== "bueno") cantidad++;
+        }
+        return cantidad;
+    }
+
+    private actividades(): Actividad[] {
+        const inspecciones: Actividad[] = this.inspeccionesActivas.map((i) => ({
+            id: i.id,
+            tipo: "inspeccion",
+            orden: `${i.fecha}|${i.createdAtLocal}`,
+            titulo: `Inspección · Colmena ${this.numeroColmena(i.colmenaId)}`,
+            detalle: `${i.fecha} · ${this.nombreApiario(i.apiarioId)}`,
+            estado: i.estadoSanitario,
+        }));
+
+        const traslados: Actividad[] = (this.trasladosCtrl.value as HistorialTrasladoModel[]).map((t) => ({
+            id: t.id,
+            tipo: "traslado",
+            orden: `${t.fecha}|${t.createdAtLocal}`,
+            titulo: `Traslado · Colmena ${t.numeroColmena ?? this.numeroColmena(t.colmenaId)}`,
+            detalle: `${t.fecha} · ${this.nombreApiario(t.apiarioOrigenId)} → ${this.nombreApiario(t.apiarioDestinoId)}`,
+        }));
+
+        return [...inspecciones, ...traslados]
+            .sort((a, b) => b.orden.localeCompare(a.orden))
+            .slice(0, 6);
+    }
+
+    private get nombreUsuario(): string {
+        const email = authService.getCurrentUser()?.email ?? "";
+        return email.split("@")[0] || "apicultor";
+    }
+
+    private get fechaHoy(): string {
+        return new Date().toLocaleDateString("es-AR", {
+            weekday: "long", day: "numeric", month: "long", year: "numeric",
+        });
+    }
+
+    private get cargando(): boolean {
+        return !(this.inspeccionesListas && this.trasladosListos);
+    }
+
+    private get conError(): boolean {
+        return (
+            (this.inspeccionesCtrl.status === "error" && !this.inspeccionesListas) ||
+            (this.trasladosCtrl.status === "error" && !this.trasladosListos)
+        );
+    }
+
+    // ---------- Acciones ----------
+
+    private ir(ruta: string): void {
+        dispatchNavigate(this, ruta);
+    }
+
+    private recargar(): void {
+        this.inspeccionesCtrl.loadDocuments().catch(console.error);
+        this.trasladosCtrl.loadDocuments().catch(console.error);
+    }
+
+    // ---------- Render ----------
+
+    private renderStat(
+        id: string, icono: string, tono: string, valor: number,
+        etiqueta: string, detalle: string, ruta: string
+    ) {
+        return html`
+            <button type="button" class="zi-stat" data-testid="stat-${id}" @click=${() => this.ir(ruta)}>
+                <span class="zi-stat__icono zi-stat__icono--${tono}">
+                    <wa-icon name=${icono}></wa-icon>
+                </span>
+                <span class="zi-stat__valor">${valor}</span>
+                <span class="zi-stat__etiqueta">${etiqueta}</span>
+                <span class="zi-stat__detalle">${detalle}</span>
+            </button>
+        `;
+    }
+
+    private renderActividad(a: Actividad) {
+        const estado = a.estado ? ESTADOS[a.estado] : null;
+        return html`
+            <li class="zi-actividad" data-testid="actividad-${a.tipo}">
+                <span class="zi-actividad__icono zi-actividad__icono--${a.tipo}">
+                    <wa-icon name=${a.tipo === "inspeccion" ? "clipboard-check" : "truck"}></wa-icon>
+                </span>
+                <div class="zi-actividad__info">
+                    <div class="zi-actividad__titulo">${a.titulo}</div>
+                    <div class="zi-actividad__detalle">${a.detalle}</div>
+                </div>
+                ${estado
+            ? html`<wa-badge variant=${estado.variant} appearance="accent" size="small">${estado.label}</wa-badge>`
+            : nothing}
+            </li>
+        `;
+    }
+
+    override render() {
+        if (this.conError) {
+            return html`
+                <listado-error
+                    .errorTitle=${"No se pudo cargar el resumen"}
+                    .errorDescription=${"Revisá tu conexión e intentá nuevamente."}
+                    @listado-retry=${this.recargar}
+                ></listado-error>
+            `;
+        }
+
+        if (this.cargando) {
+            return html`<listado-pending .loadingText=${"Cargando resumen..."}></listado-pending>`;
+        }
+
+        const actividades = this.actividades();
+
+        return html`
+            <section class="zi-inicio" data-testid="inicio-view">
+                <div>
+                    <h2 class="zi-inicio__titulo" data-testid="inicio-saludo">Bienvenido, ${this.nombreUsuario}</h2>
+                    <p class="zi-inicio__fecha">${this.fechaHoy}</p>
+                </div>
+
+                <div class="zi-stats">
+                    ${this.renderStat("apiarios", "cubes-stacked", "brand", this.apiariosActivos.length,
+            "Apiarios", "activos", ROUTES.LISTADO_APIARIOS)}
+                    ${this.renderStat("colmenas", "cube", "ok", this.colmenasActivas.length,
+            "Colmenas", "activas", ROUTES.LISTADO_COLMENAS)}
+                    ${this.renderStat("inspecciones", "clipboard-check", "info", this.inspeccionesRecientes(),
+            "Inspecciones", "últimos 30 días", ROUTES.LISTADO_INSPECCIONES)}
+                    ${this.renderStat("alertas", "triangle-exclamation", "warn", this.colmenasEnAlerta(),
+            "En alerta", "última inspección no buena", ROUTES.LISTADO_COLMENAS)}
+                </div>
+
+                <div class="zi-inicio__acciones">
+                    <wa-button data-testid="inicio-nueva-inspeccion" variant="brand" appearance="accent" size="large"
+                               @click=${() => this.ir(ROUTES.INSPECCION)}>
+                        <wa-icon slot="start" name="clipboard-check"></wa-icon>
+                        Nueva inspección
+                    </wa-button>
+                    <wa-button data-testid="inicio-nuevo-apiario" variant="neutral" appearance="outlined" size="large"
+                               @click=${() => this.ir(ROUTES.APIARIO)}>
+                        <wa-icon slot="start" name="circle-plus"></wa-icon>
+                        Nuevo apiario
+                    </wa-button>
+                    <wa-button data-testid="inicio-nueva-colmena" variant="neutral" appearance="outlined" size="large"
+                               @click=${() => this.ir(ROUTES.COLMENA)}>
+                        <wa-icon slot="start" name="circle-plus"></wa-icon>
+                        Nueva colmena
+                    </wa-button>
+                </div>
+
+                <section class="zi-panel">
+                    <h3 class="zi-panel__titulo">Últimas actividades</h3>
+                    ${actividades.length === 0
+            ? html`<p class="zi-sin-resultados" data-testid="inicio-sin-actividad">
+                                Todavía no hay actividad. Registrá tu primera inspección.
+                            </p>`
+            : html`<ul class="zi-actividades">${actividades.map((a) => this.renderActividad(a))}</ul>`}
+                </section>
+
+                <en-construccion banner titulo="Producción, tareas y reportes" icono="chart-column"></en-construccion>
+            </section>
+        `;
+    }
+}
+
+declare global {
+    interface HTMLElementTagNameMap {
+        "inicio-view": InicioView;
+    }
+}

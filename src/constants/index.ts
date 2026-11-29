@@ -9,6 +9,7 @@ export const VIEWS = {
   LISTADO_INSPECCIONES: "inspecciones",
   LISTADO: "apiarios",
   MAS: "mas",
+  INICIO: "inicio",
 } as const;
 
 export type ViewType = (typeof VIEWS)[keyof typeof VIEWS];
