@@ -110,6 +110,10 @@ export class ApiariosListado extends LitElement {
         }
     }
 
+    private handleVerColmenas(apiario: ModeloBase): void {
+        dispatchNavigate(this, `${ROUTES.LISTADO_COLMENAS}/${apiario.id}`);
+    }
+
     private renderItem = (apiario: ModeloBase) => {
         const deleting = this.deletingId === apiario.id;
         return html`
@@ -118,6 +122,7 @@ export class ApiariosListado extends LitElement {
                     .colmenasCount=${this.contarColmenas(apiario.id)}
                     .deleting=${deleting}
                     @delete=${(e: CustomEvent) => this.handleDelete(e.detail.apiario)}
+                    @ver-colmenas=${(e: CustomEvent) => this.handleVerColmenas(e.detail.apiario)}
             ></apiario-card>
         `;
     };

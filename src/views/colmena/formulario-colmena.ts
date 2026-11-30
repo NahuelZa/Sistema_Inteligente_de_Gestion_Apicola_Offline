@@ -13,6 +13,7 @@ import { dispatchNavigate, getTodayDateString, guardarConSoporteOffline } from "
 @customElement("formulario-colmena")
 export class FormularioColmena extends LitElement {
   @property({ type: Array }) apiarios: DocumentWithId<Apiario>[] = [];
+  @property({ type: String, attribute: "apiario-id" }) apiarioId = "";
   @state() private loading = false;
 
   private feedback = new FeedbackController(this);
@@ -66,7 +67,7 @@ export class FormularioColmena extends LitElement {
         this.feedback.show("Guardado localmente en el dispositivo. Pendiente de sincronización al recuperar señal.", "warning");
       }
 
-      apiarioSelect.value = "";
+      apiarioSelect.value = this.apiarioId;
       numeroInput.value = "";
       fechaInput.value = this.today;
       notasTextarea.value = "";
@@ -79,7 +80,10 @@ export class FormularioColmena extends LitElement {
   }
 
   private navigateToListado(): void {
-    dispatchNavigate(this, ROUTES.LISTADO_COLMENAS);
+    dispatchNavigate(
+      this,
+      this.apiarioId ? `${ROUTES.LISTADO_COLMENAS}/${this.apiarioId}` : ROUTES.LISTADO_COLMENAS
+    );
   }
 
   override render() {
@@ -90,7 +94,7 @@ export class FormularioColmena extends LitElement {
           <wa-select id="colmena-apiario" data-testid="colmena-apiario" name="apiarioId" placeholder="Seleccione un apiario" required with-clear size="medium">
             <span slot="label" class="field-label">Apiario</span>
             ${this.apiarios.map(
-              (a) => html`<wa-option value=${a.id}>${a.nombre}</wa-option>`
+              (a) => html`<wa-option value=${a.id} ?selected=${a.id === this.apiarioId}>${a.nombre}</wa-option>`
             )}
           </wa-select>
         </div>

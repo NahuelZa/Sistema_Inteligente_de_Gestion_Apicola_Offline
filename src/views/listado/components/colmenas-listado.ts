@@ -1,5 +1,5 @@
 import {html, LitElement, nothing} from "lit";
-import {customElement, state} from "lit/decorators.js";
+import {customElement, property, state} from "lit/decorators.js";
 import type {ModeloBase, Colmena} from "../../../models";
 import {ApiarioModel, ColmenaModel} from "../../../models";
 import {colmenaService, apiarioService} from "../../../services";
@@ -16,6 +16,8 @@ type FiltroColmenas = "todas" | "activas" | "inactivas";
  */
 @customElement("colmenas-listado")
 export class ColmenasListado extends LitElement {
+
+  @property({type: String, attribute: "apiario-id"}) apiarioId = "";
 
   private feedback = new FeedbackController(this);
   private task: FirestoreController<Colmena> | null = null;
@@ -44,8 +46,14 @@ export class ColmenasListado extends LitElement {
         .catch((error) => console.error("Error al cargar apiarios:", error));
   }
 
+  private get apiarioActual(): ApiarioModel | undefined {
+    if (!this.apiarioId) return undefined;
+    return this.apiarios.find((a) => a.id === this.apiarioId) as ApiarioModel | undefined;
+  }
+
   private handleCreate(): void {
-    dispatchNavigate(this, ROUTES.COLMENA);
+    const apiario = this.apiarioActual;
+    dispatchNavigate(this, apiario?.esActivo() ? `${ROUTES.COLMENA}/${apiario.id}` : ROUTES.COLMENA);
   }
 
   private handleRetry(): void {
@@ -102,9 +110,12 @@ export class ColmenasListado extends LitElement {
     });
   }
 
-  private mensajeSinResultados(): string {
+  private mensajeSinResultados(totalEnAlcance: number): string {
     if (this.busqueda.trim() !== "") {
       return `No hay colmenas que coincidan con "${this.busqueda}".`;
+    }
+    if (totalEnAlcance === 0 && this.apiarioId) {
+      return `No hay colmenas registradas en "${this.nombreApiario(this.apiarioId)}".`;
     }
     return this.filtro === "inactivas"
         ? "No hay colmenas inactivas."
@@ -153,7 +164,7 @@ export class ColmenasListado extends LitElement {
         ></listado-error>
       `,
       complete: (items: ModeloBase[]) => {
-        if (items.length === 0) {
+        if (!this.apiarioId && items.length === 0) {
           return html`
             <listado-empty
               .emptyIcon=${"cube"}
@@ -166,8 +177,12 @@ export class ColmenasListado extends LitElement {
           `;
         }
 
-        const filtrados = this.filtrar(items);
-        const activas = items.filter((i) => (i as ColmenaModel).esActivo()).length;
+        const itemsEnAlcance = this.apiarioId
+          ? items.filter((i) => (i as ColmenaModel).apiarioId === this.apiarioId)
+          : items;
+        const filtrados = this.filtrar(itemsEnAlcance);
+        const activas = itemsEnAlcance.filter((i) => (i as ColmenaModel).esActivo()).length;
+        const apiario = this.apiarioActual;
 
         return html`
           <listado-toolbar
@@ -177,28 +192,84 @@ export class ColmenasListado extends LitElement {
             @listado-create=${this.handleCreate}
           ></listado-toolbar>
 
-          <wa-input
-            class="zi-search"
-            data-testid="colmenas-buscar"
-            placeholder="Buscar por número o apiario..."
-            with-clear
-            .value=${this.busqueda}
-            @input=${(e: Event) => { this.busqueda = (e.target as HTMLInputElement).value; }}
-          >
-            <wa-icon slot="start" name="magnifying-glass"></wa-icon>
-          </wa-input>
-
-          <div class="zi-chips" role="group" aria-label="Filtrar colmenas">
-            ${this.renderChip("todas", "Todas", items.length)}
-            ${this.renderChip("activas", "Activas", activas)}
-            ${this.renderChip("inactivas", "Inactivas", items.length - activas)}
+          <div class="zi-filtros-barra">
+            <wa-input
+              class="zi-search"
+              data-testid="colmenas-buscar"
+              placeholder="Buscar por número o apiario..."
+              with-clear
+              .value=${this.busqueda}
+              @input=${(e: Event) => { this.busqueda = (e.target as HTMLInputElement).value; }}
+            >
+              <wa-icon slot="start" name="magnifying-glass"></wa-icon>
+            </wa-input>
+            <wa-select
+              class="zi-filtro-apiario"
+              data-testid="colmenas-filtro-apiario"
+              placeholder="Todos los apiarios"
+              with-clear
+              .value=${this.apiarioId}
+              @change=${(e: Event) => { this.apiarioId = (e.target as HTMLElement & { value?: string }).value ?? ""; }}
+              @wa-clear=${() => { this.apiarioId = ""; }}
+            >
+              <wa-icon slot="start" name="cubes-stacked"></wa-icon>
+              ${this.apiarios.map((a) => {
+                const ap = a as ApiarioModel;
+                return html`<wa-option value=${ap.id} ?selected=${ap.id === this.apiarioId}>${ap.nombre}${!ap.esActivo() ? " (Inactivo)" : ""}</wa-option>`;
+              })}
+            </wa-select>
           </div>
 
-          ${filtrados.length === 0
-            ? html`<p class="zi-sin-resultados" data-testid="colmenas-sin-resultados">
-                     ${this.mensajeSinResultados()}
-                   </p>`
-            : html`<div class="zi-grid">${filtrados.map(this.renderItem)}</div>`}
+          ${apiario
+            ? html`
+              <div class="zi-apiario-resumen" data-testid="apiario-contexto">
+                <div class="zi-item__info">
+                  <div class="zi-item__titulo">
+                    <strong>${apiario.nombre}</strong>
+                    ${!apiario.esActivo()
+                      ? html`<wa-badge variant="danger" appearance="accent" size="small">Inactivo</wa-badge>`
+                      : nothing}
+                  </div>
+                  <div class="zi-item__meta">
+                    <wa-icon name="location-dot"></wa-icon>
+                    <span>${apiario.ubicacion || "Sin ubicación"}</span>
+                  </div>
+                </div>
+                <wa-button
+                  data-testid="btn-volver-apiarios"
+                  variant="neutral"
+                  appearance="outlined"
+                  size="small"
+                  @click=${() => dispatchNavigate(this, ROUTES.LISTADO_APIARIOS)}
+                >
+                  <wa-icon slot="start" name="arrow-left"></wa-icon>
+                  Ir a apiarios
+                </wa-button>
+              </div>`
+            : nothing}
+
+          ${itemsEnAlcance.length === 0
+            ? html`
+              <listado-empty
+                .emptyIcon=${"cube"}
+                .emptyTitle=${"Este apiario no tiene colmenas"}
+                .emptyDescription=${"Registra una nueva colmena para asignarla a este apiario."}
+                .newButtonText=${"Nueva colmena"}
+                .newButtonTestId=${"btn-nueva-colmena"}
+                @listado-create=${this.handleCreate}
+              ></listado-empty>`
+            : html`
+              <div class="zi-chips" role="group" aria-label="Filtrar colmenas">
+                ${this.renderChip("todas", "Todas", itemsEnAlcance.length)}
+                ${this.renderChip("activas", "Activas", activas)}
+                ${this.renderChip("inactivas", "Inactivas", itemsEnAlcance.length - activas)}
+              </div>
+
+              ${filtrados.length === 0
+                ? html`<p class="zi-sin-resultados" data-testid="colmenas-sin-resultados">
+                         ${this.mensajeSinResultados(itemsEnAlcance.length)}
+                       </p>`
+                : html`<div class="zi-grid">${filtrados.map(this.renderItem)}</div>`}`}
         `;
       },
     });

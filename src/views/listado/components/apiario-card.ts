@@ -27,6 +27,16 @@ export class ApiarioCard extends LitElement {
         );
     }
 
+    private handleVerColmenas() {
+        this.dispatchEvent(
+            new CustomEvent("ver-colmenas", {
+                detail: {apiario: this.apiario},
+                bubbles: true,
+                composed: true,
+            })
+        );
+    }
+
     override render() {
         if (!this.apiario) return nothing;
 
@@ -70,6 +80,19 @@ export class ApiarioCard extends LitElement {
 
                 <div class="zi-item__side">
                     <document-sync-status .documento=${this.apiario}></document-sync-status>
+                </div>
+
+                <div class="zi-item__acciones">
+                    <wa-button
+                            data-testid="apiario-ver-colmenas-btn"
+                            size="small"
+                            variant="brand"
+                            appearance="accent"
+                            @click=${this.handleVerColmenas}
+                    >
+                        <wa-icon slot="start" name="cube"></wa-icon>
+                        Ver colmenas
+                    </wa-button>
                     <wa-button
                             size="small"
                             variant="neutral"

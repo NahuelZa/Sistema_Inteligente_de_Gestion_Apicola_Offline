@@ -274,6 +274,66 @@ test.describe('Gestión de Apiarios, Colmenas e Inspecciones', () => {
     await expect(colmenaCardActualizada).toBeVisible();
     await expect(colmenaCardActualizada).toContainText(apiarioDestino);
   });
+
+  test('debe poder ver las colmenas de un apiario específico', async ({ page }) => {
+    const suffix = Date.now();
+    const apiarioA = `Apiario A ${suffix}`;
+    const apiarioB = `Apiario B ${suffix}`;
+    const colA = `COL-A-${suffix}`;
+    const colB = `COL-B-${suffix}`;
+    const colA2 = `COL-A2-${suffix}`;
+
+    await createApiario(page, apiarioA);
+    await createApiario(page, apiarioB);
+
+    await page.getByTestId('nav-colmenas').click();
+    await page.toHaveURLPath('/colmenas');
+    await createColmena(page, colA, apiarioA);
+    await createColmena(page, colB, apiarioB);
+
+    // Entrar al detalle de colmenas de Apiario A desde su tarjeta
+    await page.getByTestId('nav-apiarios').click();
+    await page.toHaveURLPath('/apiarios');
+
+    const apiarioACard = page.locator('apiario-card').filter({ hasText: apiarioA });
+    await expect(apiarioACard).toBeVisible();
+    await apiarioACard.getByTestId('apiario-ver-colmenas-btn').click();
+
+    await expect(page).toHaveURL(/\/colmenas\/[^/]+$/);
+    await expect(page.getByTestId('apiario-contexto')).toContainText(apiarioA);
+    await expect(page.locator('colmena-card').filter({ hasText: colA })).toBeVisible();
+    await expect(page.locator('colmena-card').filter({ hasText: colB })).toHaveCount(0);
+
+    // Crear nueva colmena desde el apiario específico (apiario preseleccionado)
+    await page.getByTestId('btn-nueva-colmena').click();
+    await expect(page).toHaveURL(/\/colmena\/[^/]+$/);
+
+    await page.getByWaInput('colmena-numero').fill(colA2);
+    await page.getByTestId('colmena-notas').locator('textarea').fill('Colmena preseleccionada');
+    await page.getByTestId('colmena-submit-btn').click();
+    await page.getByTestId('colmena-feedback').waitFor({ timeout: 10000 });
+    const feedback = await page.getByTestId('colmena-feedback').textContent();
+    expect(feedback).toMatch(/guardad[oa]/i);
+
+    await page.getByTestId('colmena-cancel-btn').click();
+    await expect(page).toHaveURL(/\/colmenas\/[^/]+$/);
+    await expect(page.locator('colmena-card').filter({ hasText: colA })).toBeVisible();
+    await expect(page.locator('colmena-card').filter({ hasText: colA2 })).toBeVisible();
+    await expect(page.locator('colmena-card').filter({ hasText: colB })).toHaveCount(0);
+
+    // Volver al listado de apiarios
+    await page.getByTestId('btn-volver-apiarios').click();
+    await page.toHaveURLPath('/apiarios');
+
+    // Filtrar por apiario desde el listado global de colmenas
+    await page.getByTestId('nav-colmenas').click();
+    await page.toHaveURLPath('/colmenas');
+    await page.getByTestId('colmenas-filtro-apiario').click();
+    await page.getByRole('option', { name: apiarioB }).click();
+
+    await expect(page.locator('colmena-card').filter({ hasText: colB })).toBeVisible();
+    await expect(page.locator('colmena-card').filter({ hasText: colA })).toHaveCount(0);
+  });
 });
 
 test.describe('Alta de datos en terreno - Modo Offline', () => {

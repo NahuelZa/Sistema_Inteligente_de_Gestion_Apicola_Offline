@@ -18,6 +18,7 @@ import "./components/en-construccion.ts";
 import "./components/app-nav";
 import "./inicio/inicio-view";
 import "./mas/mas-view";
+import "./listado/components/colmenas-listado";
 import {customElement} from "lit/decorators.js";
 import type {ModeloBase} from "../models";
 
@@ -79,6 +80,18 @@ export class AppRouter extends LitElement {
             },
         },
         {
+            path: `${ROUTES.COLMENA}/:apiarioId`,
+            render: ({apiarioId}) =>
+                html`
+                    <formulario-colmena
+                            .apiarios=${this.apiariosActivos()}
+                            apiario-id="${apiarioId ?? ""}"
+                    ></formulario-colmena>`,
+            enter: () => {
+                return this.requireAuthAndSetView(VIEWS.COLMENA);
+            },
+        },
+        {
             path: ROUTES.INSPECCION,
             render: () =>
                 html`
@@ -112,6 +125,12 @@ export class AppRouter extends LitElement {
             path: ROUTES.LISTADO_COLMENAS,
             render: () => html`
                 <home-view current-view="colmenas"></home-view>`,
+            enter: () => this.requireAuthAndSetView(VIEWS.LISTADO_COLMENAS),
+        },
+        {
+            path: `${ROUTES.LISTADO_COLMENAS}/:apiarioId`,
+            render: ({apiarioId}) => html`
+                <colmenas-listado apiario-id="${apiarioId ?? ""}"></colmenas-listado>`,
             enter: () => this.requireAuthAndSetView(VIEWS.LISTADO_COLMENAS),
         },
         {
