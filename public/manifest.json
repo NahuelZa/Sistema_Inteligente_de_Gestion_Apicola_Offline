@@ -1,6 +1,6 @@
 {
-  "name": "BeeKeep - Gestión Apícola",
-  "short_name": "BeeKeep",
+  "name": "Ziumeñ - Gestión Apícola",
+  "short_name": "Ziumeñ",
   "description": "PWA para gestión de apiarios y colmenas",
   "start_url": "/",
   "scope": "/",
