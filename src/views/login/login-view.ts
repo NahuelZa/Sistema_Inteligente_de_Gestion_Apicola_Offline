@@ -4,7 +4,7 @@ import { FeedbackController } from "../../controllers";
 import { authService } from "../../services";
 import { ROUTES } from "../../constants";
 import { dispatchNavigate } from "../../utils";
-import bgImg from "../../../public/backgorund.jpg";
+import bgImg from "../../assets/backgorund.jpg";
 
 /**
  * Vista de inicio de sesión y registro para BeeKeep.
