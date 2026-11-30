@@ -2,6 +2,7 @@ import { LitElement, html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { SyncController } from "../../controllers";
 
+
 /**
  * Componente de estado de sincronización y conectividad para BeeKeep.
  * Muestra el estado de conexión (Online / Sin conexión), si está actualizado o tiene cambios pendientes,
@@ -120,13 +121,13 @@ export class SyncIndicator extends LitElement {
     `;
   }
 
+
   override render() {
     return html`
       <div id="sync-indicator-widget" class="wa-stack" style="gap: var(--wa-space-3xs, 4px); align-items: flex-start; width: fit-content;">
         <div class="wa-cluster wa-align-items-center wa-gap-xs" style="flex-wrap: wrap;">
           ${this.renderStatusBadge()}
           ${this.renderPendingBadge()}
-
           <!-- Botón de Sincronización Manual -->
           <wa-button
             id="btn-sync-manual"
@@ -139,7 +140,7 @@ export class SyncIndicator extends LitElement {
           >
             <wa-icon slot="start" name="arrow-rotate-right"></wa-icon>
             Sincronizar
-          </wa-button>
+          </wa-button>          
         </div>
 
         ${this.isPreCampoWarningNeeded()

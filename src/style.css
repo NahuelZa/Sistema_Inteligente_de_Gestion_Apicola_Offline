@@ -1060,3 +1060,79 @@ inicio-view {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ===== Menú "Más" ===== */
+mas-view {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.zi-mas__intro {
+  margin: 0 0 var(--wa-space-m);
+  color: var(--zi-text-soft);
+}
+
+.zi-mas__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-s);
+}
+
+.zi-mas__item {
+  all: unset;
+  box-sizing: border-box;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-m);
+  padding: var(--wa-space-s) var(--wa-space-m);
+  background: var(--zi-surface);
+  border: 1px solid var(--zi-border);
+  border-radius: var(--zi-radius-l);
+  box-shadow: var(--zi-shadow);
+  cursor: pointer;
+}
+
+.zi-mas__item:focus-visible {
+  outline: 2px solid var(--zi-brand);
+  outline-offset: 2px;
+}
+
+.zi-mas__icono {
+  flex: 0 0 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--zi-radius-m);
+  background: var(--zi-brand-soft);
+  color: #92400E;
+  font-size: 1.25rem;
+}
+
+.zi-mas__info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.zi-mas__info small {
+  color: var(--zi-text-soft);
+  font-size: 0.8rem;
+}
+
+.zi-mas__flecha {
+  color: var(--zi-text-soft);
+}
+
+@media (max-width: 520px) {
+  .zi-mas__item wa-badge {
+    display: none;
+  }
+}

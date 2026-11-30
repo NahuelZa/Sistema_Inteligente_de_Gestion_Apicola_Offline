@@ -3,8 +3,7 @@ import {Router} from "@lit-labs/router";
 import "@awesome.me/webawesome/dist/components/page/page.js";
 import "@awesome.me/webawesome/dist/components/icon/icon.js";
 import "@awesome.me/webawesome/dist/components/button/button.js";
-
-import {ROUTES, VIEWS, type ViewType} from "../constants";
+import {ROUTES, VIEWS, SECCIONES_PROXIMAMENTE, type ViewType} from "../constants";
 import {NAVIGATE_EVENT, type NavigateDetail} from "../utils";
 import {apiarioService, colmenaService, authService} from "../services";
 import {FirestoreController} from "../controllers";
@@ -18,8 +17,10 @@ import "./components/sync-indicator";
 import "./components/en-construccion.ts";
 import "./components/app-nav";
 import "./inicio/inicio-view";
+import "./mas/mas-view";
 import {customElement} from "lit/decorators.js";
 import type {ModeloBase} from "../models";
+
 
 export type {ViewType};
 
@@ -128,14 +129,20 @@ export class AppRouter extends LitElement {
         {
             path: ROUTES.MAS,
             render: () => html`
-                <en-construccion
-                        titulo="Más opciones"
-                        descripcion="Acá vas a encontrar Tareas, Calendario, Reportes y Configuración."
-                        icono="ellipsis"
-                        sin-volver
-                ></en-construccion>`,
+                <mas-view></mas-view>`,
             enter: () => this.requireAuthAndSetView(VIEWS.MAS),
         },
+        ...SECCIONES_PROXIMAMENTE.map((s) => ({
+            path: s.ruta,
+            render: () => html`
+                <en-construccion
+                        titulo=${s.titulo}
+                        descripcion=${s.descripcion}
+                        icono=${s.icono}
+                        ruta-volver=${ROUTES.MAS}
+                ></en-construccion>`,
+            enter: () => this.requireAuth(() => this.setView(VIEWS.PROXIMAMENTE)),
+        })),
         {
             path: `${ROUTES.TRASLADO}/:id`,
             render: ({id}) =>
@@ -215,28 +222,11 @@ export class AppRouter extends LitElement {
 
         return html`
             <div class="zi-shell ${conNav ? "" : "zi-shell--sin-nav"}">
-                ${conNav ? html`
-                    <app-nav .path=${this.currentPath}></app-nav>` : nothing}
+                ${conNav ? this.renderChrome() : nothing}
 
                 <div class="zi-shell__main">
-                    ${conNav ? html`
-                        <header class="wa-stack view-header" style="gap: var(--wa-space-xs);">
-                            <div class="wa-cluster wa-align-items-center wa-justify-content-between"
-                                 style="width: 100%; padding-top: var(--wa-space-xs);">
-                                <h1
-                                        class="wa-cluster wa-heading-xl wa-font-weight-bold"
-                                        id="${this.currentView}-view-title"
-                                        style="margin: 0; display: flex; align-items: center; gap: var(--wa-space-xs);"
-                                >
-                                    <span>🐝</span>
-                                    <span>${this.getViewTitle()}</span>
-                                </h1>
+                    ${conNav ? this.renderHeader() : nothing}
 
-                                ${this.loggedInOnly()}
-
-                            </div>
-                        </header>
-                    ` : nothing}
                     <main class="wa-stack zi-shell__content ${conNav ? "" : "zi-shell__content--login"}">
                         ${this.router.outlet()}
                     </main>
@@ -245,24 +235,45 @@ export class AppRouter extends LitElement {
         `;
     }
 
+    private renderChrome() {
+        return html`<app-nav .path=${this.currentPath}></app-nav>`;
+    }
+
+    private renderHeader() {
+        return html`
+        <header class="wa-stack view-header">
+            <div class="wa-cluster wa-align-items-center wa-justify-content-between view-header__bar">
+                <h1 class="wa-cluster wa-heading-xl wa-font-weight-bold view-header__title" id="${this.currentView}-view-title">
+                    <span aria-hidden="true">🐝</span>
+                    <span>${this.getViewTitle()}</span>
+                </h1>
+                ${this.loggedInOnly()}
+            </div>
+        </header>
+    `;
+    }
+
     private loggedInOnly() {
         return this.currentView !== VIEWS.LOGIN ? html`
             <div id="header-sync-container"
                  style="margin-left: auto; display: flex; align-items: center; gap: var(--wa-space-s);">
                 <sync-indicator></sync-indicator>
+                <wa-button
+                        data-testid="logout-btn"
+                        variant="neutral"
+                        appearance="accent"
+                        size="xs"
+                        @click=${() => this.handleLogout()}
+                >
+                    <wa-icon slot="start" name="arrow-right-from-bracket"></wa-icon>
+                    Cerrar sesión
+                </wa-button>
+            
+            
             </div>
-            <wa-button
-                    data-testid="logout-btn"
-                    variant="neutral"
-                    appearance="accent"
-                    size="xs"
-                    @click=${() => this.handleLogout()}
-            >
-                <wa-icon slot="start" name="arrow-right-from-bracket"></wa-icon>
-                Cerrar sesión
-            </wa-button>
         ` : nothing
     }
+
 
     private getViewTitle() {
         switch (this.currentView) {
@@ -286,6 +297,8 @@ export class AppRouter extends LitElement {
                 return "Más";
             case VIEWS.INICIO:
                 return "Inicio";
+            case VIEWS.PROXIMAMENTE:
+                return SECCIONES_PROXIMAMENTE.find((s) => s.ruta === this.currentPath)?.titulo ?? "Próximamente";
             default:
                 return "Apiarios";
         }

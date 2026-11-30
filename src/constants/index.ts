@@ -1,3 +1,5 @@
+export * from "./secciones";
+
 export const VIEWS = {
   LOGIN: "login",
   APIARIO: "apiario",
@@ -10,6 +12,7 @@ export const VIEWS = {
   LISTADO: "apiarios",
   MAS: "mas",
   INICIO: "inicio",
+  PROXIMAMENTE: "proximamente",
 } as const;
 
 export type ViewType = (typeof VIEWS)[keyof typeof VIEWS];

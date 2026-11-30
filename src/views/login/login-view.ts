@@ -48,7 +48,7 @@ export class LoginView extends LitElement {
 
       // Redirigir a la vista principal después del login exitoso
       setTimeout(() => {
-        dispatchNavigate(this, ROUTES.LISTADO_APIARIOS);
+        dispatchNavigate(this, ROUTES.HOME);
       }, 500);
     } catch (error: any) {
       console.error("Error de autenticación:", error);
