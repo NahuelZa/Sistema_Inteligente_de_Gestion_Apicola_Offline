@@ -102,10 +102,6 @@ export class FormularioInspeccion extends LitElement {
     } finally {
       this.loading = false;
     }
-    form.querySelector<any>("#inspeccion-no-evaluado")!.checked = false;
-    this.colmenaId = "";
-    this.noEvaluado = false;
-    this.proximamente = null;
   }
 
   private extraerDatosFormulario(form: HTMLFormElement): InspeccionFormData {
@@ -154,6 +150,7 @@ export class FormularioInspeccion extends LitElement {
     const posturaCheckbox = form.querySelector<any>("#inspeccion-postura")!;
     const sanidadSelect = form.querySelector<any>("#inspeccion-sanidad")!;
     const enfermedadesInput = form.querySelector<any>("#inspeccion-enfermedades")!;
+    const noEvaluadoCheckbox = form.querySelector<any>("#inspeccion-no-evaluado")!;
     const notasTextarea = form.querySelector<any>("#inspeccion-notas")!;
     colmenaSelect.value = "";
     fechaInput.value = this.today;
@@ -162,7 +159,11 @@ export class FormularioInspeccion extends LitElement {
     posturaCheckbox.checked = false;
     sanidadSelect.value = "bueno";
     enfermedadesInput.value = "";
+    noEvaluadoCheckbox.checked = false;
     notasTextarea.value = "";
+    this.colmenaId = "";
+    this.noEvaluado = false;
+    this.proximamente = null;
   }
 
   private navigateToListado(): void {

@@ -104,7 +104,10 @@ export class ApiariosListado extends LitElement {
             );
         } catch (error) {
             console.error("Error al modificar estado del apiario:", error);
-            this.feedback.show("No se pudo modificar el estado del apiario. Intenta nuevamente.", "danger");
+            const message = error instanceof Error && error.message
+                ? error.message
+                : "No se pudo modificar el estado del apiario. Intenta nuevamente.";
+            this.feedback.show(message, "danger");
         } finally {
             this.deletingId = null;
         }
@@ -130,55 +133,60 @@ export class ApiariosListado extends LitElement {
     override render() {
         if (!this.task) return nothing;
 
-        return this.task.render({
-            pending: () => html`
-                <listado-pending .loadingText= ${"Cargando apiarios..."}></listado-pending>
-            `,
-            error: () => html`
-                <listado-error
-                        .errorTitle= ${"Error al cargar apiarios"}
-                        .errorDescription= ${"No se pudieron obtener los datos. Intenta nuevamente."}
-                        @listado-retry=${this.handleRetry}
-                ></listado-error>
-            `,
-            complete: (items: ModeloBase[]) => {
-                const filtrados = this.filtrarPorBusqueda(this.listado.getFilteredItems(items));
-                const buscando = this.busqueda.trim() !== "";
+        return html`
+            <div class="feedback-container" aria-live="polite">
+                ${this.feedback.render()}
+            </div>
+            ${this.task.render({
+                pending: () => html`
+                    <listado-pending .loadingText= ${"Cargando apiarios..."}></listado-pending>
+                `,
+                error: () => html`
+                    <listado-error
+                            .errorTitle= ${"Error al cargar apiarios"}
+                            .errorDescription= ${"No se pudieron obtener los datos. Intenta nuevamente."}
+                            @listado-retry=${this.handleRetry}
+                    ></listado-error>
+                `,
+                complete: (items: ModeloBase[]) => {
+                    const filtrados = this.filtrarPorBusqueda(this.listado.getFilteredItems(items));
+                    const buscando = this.busqueda.trim() !== "";
 
-                return html`
-                    ${items.length > 0
-                            ? html`
-                                <wa-input
-                                        class="zi-search"
-                                        data-testid="apiarios-buscar"
-                                        placeholder="Buscar apiario o ubicación..."
-                                        with-clear
-                                        .value=${this.busqueda}
-                                        @input=${(e: Event) => {
-                                            this.busqueda = (e.target as HTMLInputElement).value;
-                                        }}
-                                >
-                                    <wa-icon slot="start" name="magnifying-glass"></wa-icon>
-                                </wa-input>`
-                            : nothing}
+                    return html`
+                        ${items.length > 0
+                                ? html`
+                                    <wa-input
+                                            class="zi-search"
+                                            data-testid="apiarios-buscar"
+                                            placeholder="Buscar apiario o ubicación..."
+                                            with-clear
+                                            .value=${this.busqueda}
+                                            @input=${(e: Event) => {
+                                                this.busqueda = (e.target as HTMLInputElement).value;
+                                            }}
+                                    >
+                                        <wa-icon slot="start" name="magnifying-glass"></wa-icon>
+                                    </wa-input>`
+                                : nothing}
 
-                    ${buscando && filtrados.length === 0
-                            ? html`<p class="zi-sin-resultados" data-testid="apiarios-sin-resultados">
-                                No hay apiarios que coincidan con "${this.busqueda}".
-                            </p>`
-                            : html`
-                                <listado-layout
-                                        .config=${this.layoutConfig}
-                                        .totalItems=${items.length}
-                                        .filteredItems=${filtrados}
-                                        .showInactive=${this.listado.mostrarInactivos}
-                                        .renderItem=${this.renderItem}
-                                        @listado-create=${this.handleCreate}
-                                        @listado-toggle-inactive=${this.handleToggleInactive}
-                                ></listado-layout>`}
-                `;
-            },
-        });
+                        ${buscando && filtrados.length === 0
+                                ? html`<p class="zi-sin-resultados" data-testid="apiarios-sin-resultados">
+                                    No hay apiarios que coincidan con "${this.busqueda}".
+                                </p>`
+                                : html`
+                                    <listado-layout
+                                            .config=${this.layoutConfig}
+                                            .totalItems=${items.length}
+                                            .filteredItems=${filtrados}
+                                            .showInactive=${this.listado.mostrarInactivos}
+                                            .renderItem=${this.renderItem}
+                                            @listado-create=${this.handleCreate}
+                                            @listado-toggle-inactive=${this.handleToggleInactive}
+                                    ></listado-layout>`}
+                    `;
+                },
+            })}
+        `;
     }
 }
 

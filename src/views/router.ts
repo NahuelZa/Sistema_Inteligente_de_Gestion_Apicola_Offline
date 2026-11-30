@@ -11,14 +11,15 @@ import "./apiario/formulario-apiario";
 import "./colmena/formulario-colmena";
 import "./colmena/formulario-traslado";
 import "./inspeccion/formulario-inspeccion";
-import "./home/home-view";
 import "./login/login-view";
 import "./components/sync-indicator";
 import "./components/en-construccion.ts";
 import "./components/app-nav";
 import "./inicio/inicio-view";
 import "./mas/mas-view";
+import "./listado/components/apiarios-listado";
 import "./listado/components/colmenas-listado";
+import "./listado/components/inspecciones-listado";
 import {customElement} from "lit/decorators.js";
 import type {ModeloBase} from "../models";
 
@@ -104,27 +105,15 @@ export class AppRouter extends LitElement {
             },
         },
         {
-            path: ROUTES.NUEVA_INSPECCION,
-            render: () =>
-                html`
-                    <formulario-inspeccion
-                            .colmenas=${this.colmenasController.value}
-                            .apiarios=${this.apiariosActivos()}
-                    ></formulario-inspeccion>`,
-            enter: () => {
-                return this.requireAuthAndSetView(VIEWS.INSPECCION);
-            },
-        },
-        {
             path: ROUTES.LISTADO_APIARIOS,
             render: () => html`
-                <home-view current-view="apiarios"></home-view>`,
+                <apiarios-listado></apiarios-listado>`,
             enter: () => this.requireAuthAndSetView(VIEWS.LISTADO_APIARIOS),
         },
         {
             path: ROUTES.LISTADO_COLMENAS,
             render: () => html`
-                <home-view current-view="colmenas"></home-view>`,
+                <colmenas-listado></colmenas-listado>`,
             enter: () => this.requireAuthAndSetView(VIEWS.LISTADO_COLMENAS),
         },
         {
@@ -136,13 +125,13 @@ export class AppRouter extends LitElement {
         {
             path: ROUTES.LISTADO_INSPECCIONES,
             render: () => html`
-                <home-view current-view="inspecciones"></home-view>`,
+                <inspecciones-listado></inspecciones-listado>`,
             enter: () => this.requireAuthAndSetView(VIEWS.LISTADO_INSPECCIONES),
         },
         {
             path: ROUTES.LISTADO,
             render: () => html`
-                <home-view current-view="apiarios"></home-view>`,
+                <apiarios-listado></apiarios-listado>`,
             enter: () => this.requireAuth(() => this.setView(VIEWS.LISTADO_APIARIOS)),
         },
         {
@@ -273,7 +262,7 @@ export class AppRouter extends LitElement {
     }
 
     private loggedInOnly() {
-        return this.currentView !== VIEWS.LOGIN ? html`
+        return html`
             <div id="header-sync-container"
                  style="margin-left: auto; display: flex; align-items: center; gap: var(--wa-space-s);">
                 <sync-indicator></sync-indicator>
@@ -287,10 +276,8 @@ export class AppRouter extends LitElement {
                     <wa-icon slot="start" name="arrow-right-from-bracket"></wa-icon>
                     Cerrar sesión
                 </wa-button>
-            
-            
             </div>
-        ` : nothing
+        `;
     }
 
 

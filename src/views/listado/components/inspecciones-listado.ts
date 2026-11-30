@@ -96,33 +96,38 @@ export class InspeccionesListado extends LitElement {
   override render() {
     if (!this.task) return nothing;
 
-    return this.task.render({
-      pending: () => html`
-        <listado-pending .loadingText=${"Cargando historial de inspecciones..."}></listado-pending>
-      `,
-      error: () => html`
-        <listado-error
-          .errorTitle=${"Error al cargar inspecciones"}
-          .errorDescription=${"No se pudieron obtener los datos. Intenta nuevamente."}
-          @listado-retry=${this.handleRetry}
-        ></listado-error>
-      `,
-      complete: (items: ModeloBase[]) => {
-        const filtrados = this.listado.getFilteredItems(items);
+    return html`
+      <div class="feedback-container" aria-live="polite">
+        ${this.feedback.render()}
+      </div>
+      ${this.task.render({
+        pending: () => html`
+          <listado-pending .loadingText=${"Cargando historial de inspecciones..."}></listado-pending>
+        `,
+        error: () => html`
+          <listado-error
+            .errorTitle=${"Error al cargar inspecciones"}
+            .errorDescription=${"No se pudieron obtener los datos. Intenta nuevamente."}
+            @listado-retry=${this.handleRetry}
+          ></listado-error>
+        `,
+        complete: (items: ModeloBase[]) => {
+          const filtrados = this.listado.getFilteredItems(items);
 
-        return html`
-          <listado-layout
-            .config=${this.layoutConfig}
-            .totalItems=${items.length}
-            .filteredItems=${filtrados}
-            .showInactive=${this.listado.mostrarInactivos}
-            .renderItem=${this.renderItem}
-            @listado-create=${this.handleCreate}
-            @listado-toggle-inactive=${this.handleToggleInactive}
-          ></listado-layout>
-        `;
-      },
-    });
+          return html`
+            <listado-layout
+              .config=${this.layoutConfig}
+              .totalItems=${items.length}
+              .filteredItems=${filtrados}
+              .showInactive=${this.listado.mostrarInactivos}
+              .renderItem=${this.renderItem}
+              @listado-create=${this.handleCreate}
+              @listado-toggle-inactive=${this.handleToggleInactive}
+            ></listado-layout>
+          `;
+        },
+      })}
+    `;
   }
 }
 

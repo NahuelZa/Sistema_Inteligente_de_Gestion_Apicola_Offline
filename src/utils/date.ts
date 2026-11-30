@@ -8,3 +8,26 @@ export function getTodayDateString(date: Date = new Date()): string {
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
 }
+
+/**
+ * Formatea una fecha ISO (`YYYY-MM-DD` o timestamp) en hora local para evitar
+ * corrimientos de día causados por la interpretación UTC de `new Date("YYYY-MM-DD")`.
+ */
+export function formatLocalDate(
+  isoDate: string,
+  locale = "es-AR",
+  options: Intl.DateTimeFormatOptions = {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }
+): string {
+  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(isoDate)
+    ? `${isoDate}T00:00:00`
+    : isoDate;
+  const date = new Date(normalized);
+  if (Number.isNaN(date.getTime())) {
+    return isoDate;
+  }
+  return date.toLocaleDateString(locale, options);
+}

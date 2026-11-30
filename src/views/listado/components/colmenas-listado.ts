@@ -152,127 +152,132 @@ export class ColmenasListado extends LitElement {
   override render() {
     if (!this.task) return nothing;
 
-    return this.task.render({
-      pending: () => html`
-        <listado-pending .loadingText=${"Cargando colmenas..."}></listado-pending>
-      `,
-      error: () => html`
-        <listado-error
-          .errorTitle=${"Error al cargar colmenas"}
-          .errorDescription=${"No se pudieron obtener los datos. Intenta nuevamente."}
-          @listado-retry=${this.handleRetry}
-        ></listado-error>
-      `,
-      complete: (items: ModeloBase[]) => {
-        if (!this.apiarioId && items.length === 0) {
-          return html`
-            <listado-empty
-              .emptyIcon=${"cube"}
-              .emptyTitle=${"No hay colmenas registradas"}
-              .emptyDescription=${"Registra tu primera colmena para comenzar el seguimiento."}
-              .newButtonText=${"Nueva colmena"}
-              .newButtonTestId=${"btn-nueva-colmena"}
-              @listado-create=${this.handleCreate}
-            ></listado-empty>
-          `;
-        }
-
-        const itemsEnAlcance = this.apiarioId
-          ? items.filter((i) => (i as ColmenaModel).apiarioId === this.apiarioId)
-          : items;
-        const filtrados = this.filtrar(itemsEnAlcance);
-        const activas = itemsEnAlcance.filter((i) => (i as ColmenaModel).esActivo()).length;
-        const apiario = this.apiarioActual;
-
-        return html`
-          <listado-toolbar
-            hide-inactive-toggle
-            .newButtonText=${"Nueva colmena"}
-            .newButtonTestId=${"btn-nueva-colmena"}
-            @listado-create=${this.handleCreate}
-          ></listado-toolbar>
-
-          <div class="zi-filtros-barra">
-            <wa-input
-              class="zi-search"
-              data-testid="colmenas-buscar"
-              placeholder="Buscar por número o apiario..."
-              with-clear
-              .value=${this.busqueda}
-              @input=${(e: Event) => { this.busqueda = (e.target as HTMLInputElement).value; }}
-            >
-              <wa-icon slot="start" name="magnifying-glass"></wa-icon>
-            </wa-input>
-            <wa-select
-              class="zi-filtro-apiario"
-              data-testid="colmenas-filtro-apiario"
-              placeholder="Todos los apiarios"
-              with-clear
-              .value=${this.apiarioId}
-              @change=${(e: Event) => { this.apiarioId = (e.target as HTMLElement & { value?: string }).value ?? ""; }}
-              @wa-clear=${() => { this.apiarioId = ""; }}
-            >
-              <wa-icon slot="start" name="cubes-stacked"></wa-icon>
-              ${this.apiarios.map((a) => {
-                const ap = a as ApiarioModel;
-                return html`<wa-option value=${ap.id} ?selected=${ap.id === this.apiarioId}>${ap.nombre}${!ap.esActivo() ? " (Inactivo)" : ""}</wa-option>`;
-              })}
-            </wa-select>
-          </div>
-
-          ${apiario
-            ? html`
-              <div class="zi-apiario-resumen" data-testid="apiario-contexto">
-                <div class="zi-item__info">
-                  <div class="zi-item__titulo">
-                    <strong>${apiario.nombre}</strong>
-                    ${!apiario.esActivo()
-                      ? html`<wa-badge variant="danger" appearance="accent" size="small">Inactivo</wa-badge>`
-                      : nothing}
-                  </div>
-                  <div class="zi-item__meta">
-                    <wa-icon name="location-dot"></wa-icon>
-                    <span>${apiario.ubicacion || "Sin ubicación"}</span>
-                  </div>
-                </div>
-                <wa-button
-                  data-testid="btn-volver-apiarios"
-                  variant="neutral"
-                  appearance="outlined"
-                  size="small"
-                  @click=${() => dispatchNavigate(this, ROUTES.LISTADO_APIARIOS)}
-                >
-                  <wa-icon slot="start" name="arrow-left"></wa-icon>
-                  Ir a apiarios
-                </wa-button>
-              </div>`
-            : nothing}
-
-          ${itemsEnAlcance.length === 0
-            ? html`
+    return html`
+      <div class="feedback-container" aria-live="polite">
+        ${this.feedback.render()}
+      </div>
+      ${this.task.render({
+        pending: () => html`
+          <listado-pending .loadingText=${"Cargando colmenas..."}></listado-pending>
+        `,
+        error: () => html`
+          <listado-error
+            .errorTitle=${"Error al cargar colmenas"}
+            .errorDescription=${"No se pudieron obtener los datos. Intenta nuevamente."}
+            @listado-retry=${this.handleRetry}
+          ></listado-error>
+        `,
+        complete: (items: ModeloBase[]) => {
+          if (!this.apiarioId && items.length === 0) {
+            return html`
               <listado-empty
                 .emptyIcon=${"cube"}
-                .emptyTitle=${"Este apiario no tiene colmenas"}
-                .emptyDescription=${"Registra una nueva colmena para asignarla a este apiario."}
+                .emptyTitle=${"No hay colmenas registradas"}
+                .emptyDescription=${"Registra tu primera colmena para comenzar el seguimiento."}
                 .newButtonText=${"Nueva colmena"}
                 .newButtonTestId=${"btn-nueva-colmena"}
                 @listado-create=${this.handleCreate}
-              ></listado-empty>`
-            : html`
-              <div class="zi-chips" role="group" aria-label="Filtrar colmenas">
-                ${this.renderChip("todas", "Todas", itemsEnAlcance.length)}
-                ${this.renderChip("activas", "Activas", activas)}
-                ${this.renderChip("inactivas", "Inactivas", itemsEnAlcance.length - activas)}
-              </div>
+              ></listado-empty>
+            `;
+          }
 
-              ${filtrados.length === 0
-                ? html`<p class="zi-sin-resultados" data-testid="colmenas-sin-resultados">
-                         ${this.mensajeSinResultados(itemsEnAlcance.length)}
-                       </p>`
-                : html`<div class="zi-grid">${filtrados.map(this.renderItem)}</div>`}`}
-        `;
-      },
-    });
+          const itemsEnAlcance = this.apiarioId
+            ? items.filter((i) => (i as ColmenaModel).apiarioId === this.apiarioId)
+            : items;
+          const filtrados = this.filtrar(itemsEnAlcance);
+          const activas = itemsEnAlcance.filter((i) => (i as ColmenaModel).esActivo()).length;
+          const apiario = this.apiarioActual;
+
+          return html`
+            <listado-toolbar
+              hide-inactive-toggle
+              .newButtonText=${"Nueva colmena"}
+              .newButtonTestId=${"btn-nueva-colmena"}
+              @listado-create=${this.handleCreate}
+            ></listado-toolbar>
+
+            <div class="zi-filtros-barra">
+              <wa-input
+                class="zi-search"
+                data-testid="colmenas-buscar"
+                placeholder="Buscar por número o apiario..."
+                with-clear
+                .value=${this.busqueda}
+                @input=${(e: Event) => { this.busqueda = (e.target as HTMLInputElement).value; }}
+              >
+                <wa-icon slot="start" name="magnifying-glass"></wa-icon>
+              </wa-input>
+              <wa-select
+                class="zi-filtro-apiario"
+                data-testid="colmenas-filtro-apiario"
+                placeholder="Todos los apiarios"
+                with-clear
+                .value=${this.apiarioId}
+                @change=${(e: Event) => { this.apiarioId = (e.target as HTMLElement & { value?: string }).value ?? ""; }}
+                @wa-clear=${() => { this.apiarioId = ""; }}
+              >
+                <wa-icon slot="start" name="cubes-stacked"></wa-icon>
+                ${this.apiarios.map((a) => {
+                  const ap = a as ApiarioModel;
+                  return html`<wa-option value=${ap.id} ?selected=${ap.id === this.apiarioId}>${ap.nombre}${!ap.esActivo() ? " (Inactivo)" : ""}</wa-option>`;
+                })}
+              </wa-select>
+            </div>
+
+            ${apiario
+              ? html`
+                <div class="zi-apiario-resumen" data-testid="apiario-contexto">
+                  <div class="zi-item__info">
+                    <div class="zi-item__titulo">
+                      <strong>${apiario.nombre}</strong>
+                      ${!apiario.esActivo()
+                        ? html`<wa-badge variant="danger" appearance="accent" size="small">Inactivo</wa-badge>`
+                        : nothing}
+                    </div>
+                    <div class="zi-item__meta">
+                      <wa-icon name="location-dot"></wa-icon>
+                      <span>${apiario.ubicacion || "Sin ubicación"}</span>
+                    </div>
+                  </div>
+                  <wa-button
+                    data-testid="btn-volver-apiarios"
+                    variant="neutral"
+                    appearance="outlined"
+                    size="small"
+                    @click=${() => dispatchNavigate(this, ROUTES.LISTADO_APIARIOS)}
+                  >
+                    <wa-icon slot="start" name="arrow-left"></wa-icon>
+                    Ir a apiarios
+                  </wa-button>
+                </div>`
+              : nothing}
+
+            ${itemsEnAlcance.length === 0
+              ? html`
+                <listado-empty
+                  .emptyIcon=${"cube"}
+                  .emptyTitle=${"Este apiario no tiene colmenas"}
+                  .emptyDescription=${"Registra una nueva colmena para asignarla a este apiario."}
+                  .newButtonText=${"Nueva colmena"}
+                  .newButtonTestId=${"btn-nueva-colmena"}
+                  @listado-create=${this.handleCreate}
+                ></listado-empty>`
+              : html`
+                <div class="zi-chips" role="group" aria-label="Filtrar colmenas">
+                  ${this.renderChip("todas", "Todas", itemsEnAlcance.length)}
+                  ${this.renderChip("activas", "Activas", activas)}
+                  ${this.renderChip("inactivas", "Inactivas", itemsEnAlcance.length - activas)}
+                </div>
+
+                ${filtrados.length === 0
+                  ? html`<p class="zi-sin-resultados" data-testid="colmenas-sin-resultados">
+                           ${this.mensajeSinResultados(itemsEnAlcance.length)}
+                         </p>`
+                  : html`<div class="zi-grid">${filtrados.map(this.renderItem)}</div>`}`}
+          `;
+        },
+      })}
+    `;
   }
 }
 

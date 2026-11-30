@@ -2,6 +2,7 @@ import {LitElement, html, nothing} from "lit";
 import {customElement, property} from "lit/decorators.js";
 import type {DocumentWithId} from "../../../services";
 import type {Inspeccion, Colmena, Apiario} from "../../../models";
+import {formatLocalDate} from "../../../utils";
 
 /**
  * Componente para mostrar una tarjeta individual de Inspección de Colmena.
@@ -79,11 +80,7 @@ export class InspeccionCard extends LitElement {
                         <span>
               <strong>Fecha:</strong>
               ${this.inspeccion.fecha
-                      ? new Date(this.inspeccion.fecha).toLocaleDateString("es-AR", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                      })
+                      ? formatLocalDate(this.inspeccion.fecha)
                       : "Sin fecha"}
             </span>
                     </div>

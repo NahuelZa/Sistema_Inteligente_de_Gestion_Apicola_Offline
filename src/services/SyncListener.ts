@@ -1,4 +1,4 @@
-import { collection, doc, query, where, onSnapshot, type Firestore, type Unsubscribe } from "firebase/firestore";
+import { collection, query, where, onSnapshot, type Firestore, type Unsubscribe } from "firebase/firestore";
 
 /**
  * Clase dedicada a gestionar listeners de sincronización con Firestore.
@@ -67,33 +67,6 @@ export class SyncListener {
       },
       (error) => {
         console.error(`Error en listener de pending writes para "${collectionName}":`, error);
-      }
-    );
-  }
-
-  /**
-   * Suscribe un listener a un documento específico que invoca el callback cuando el documento
-   * está sincronizado con el servidor (sin escrituras pendientes y no desde caché).
-   * @param collectionName Nombre de la colección.
-   * @param id Identificador del documento.
-   * @param callback Callback invocado cuando el documento está sincronizado.
-   */
-  public onSyncDo(
-    collectionName: string,
-    id: string,
-    callback: () => void
-  ): void {
-    const docRef = doc(this.firestore, collectionName, id);
-    onSnapshot(
-      docRef,
-      { includeMetadataChanges: true },
-      (snapshot) => {
-        const isSyncedWithServer =
-          !snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites;
-
-        if (isSyncedWithServer) {
-          callback();
-        }
       }
     );
   }

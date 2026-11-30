@@ -20,7 +20,7 @@ const NAV_ITEMS: NavItem[] = [
     { id: "colmenas", label: "Colmenas", icon: "cube", route: ROUTES.LISTADO_COLMENAS,
         matches: (p) => p.startsWith("/colmena") || p.startsWith("/traslado") },
     { id: "inspecciones", label: "Inspecciones", icon: "clipboard-check", route: ROUTES.LISTADO_INSPECCIONES,
-        matches: (p) => p.startsWith("/inspeccion") || p.startsWith("/nueva-inspeccion") },
+        matches: (p) => p.startsWith("/inspeccion") },
     { id: "mas", label: "Más", icon: "ellipsis", route: ROUTES.MAS,
         matches: (p) => p.startsWith("/mas") },
 ];
