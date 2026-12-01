@@ -191,16 +191,17 @@ export class FirestoreService<T extends DocumentData = DocumentData> {
     }
 
     const colRef = this.getCollectionRef();
-
-    const createdQuery = targetUserId
-        ? query(colRef, where("userId", "==", targetUserId))
-        : colRef;
+    const createdQuery = query(colRef, where("userId", "==", targetUserId));
 
     return new Promise((resolve, reject) => {
-      onSnapshot(
+      const unsubscribe = onSnapshot(
           createdQuery,
           { includeMetadataChanges: true },
           (snapshot) => {
+            // Lectura puntual: con el primer resultado alcanza. Cerramos el
+            // listener para no dejar conexiones abiertas por cada carga.
+            unsubscribe();
+
             const docs: ModeloBase[] = snapshot.docs.map((docSnap) => {
               const rawData = {
                 ...(docSnap.data() as T),

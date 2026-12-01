@@ -1,18 +1,20 @@
 # TRABAJO FINAL INTEGRADOR
 
-# 🐝 BeeKeep: Sistema Inteligente de Gestión Apícola Offline-First
+# 🐝 Ziumeñ: Sistema Inteligente de Gestión Apícola Offline-First
 
 ## 📝 Descripción del Proyecto
 
-**BeeKeep** es una Aplicación Web Progresiva (PWA) diseñada específicamente para apicultores que necesitan llevar un control operativo, sanitario y productivo de sus colmenares directamente en el campo. El proyecto resuelve la falta crítica de conectividad en zonas rurales mediante una arquitectura *Offline-First* nativa.
+**Ziumeñ** es una Aplicación Web Progresiva (PWA) diseñada específicamente para apicultores que necesitan llevar un control operativo, sanitario y productivo de sus colmenares directamente en el campo. El proyecto resuelve la falta crítica de conectividad en zonas rurales mediante una arquitectura *Offline-First* nativa.
 
-A diferencia de los registros tradicionales en papel que se deterioran o pierden, o de las aplicaciones convencionales que dependen de conexión continua, **BeeKeep** permite registrar inspecciones, altas de colmenas y traslados de forma inmediata en el dispositivo. La información se persiste localmente en IndexedDB y se sincroniza automáticamente con la nube (Cloud Firestore) cuando el dispositivo recupera señal de red.
+A diferencia de los registros tradicionales en papel que se deterioran o pierden, o de las aplicaciones convencionales que dependen de conexión continua, **Ziumeñ
+
+** permite registrar inspecciones, altas de colmenas y traslados de forma inmediata en el dispositivo. La información se persiste localmente en IndexedDB y se sincroniza automáticamente con la nube (Cloud Firestore) cuando el dispositivo recupera señal de red.
 
 ---
 
 ## 🎯 Características Principales
 
-*   **Gestión de Apiarios**: Visualización clara del inventario de terrenos, coordenadas GPS y el conteo de colmenas activas calculado en tiempo real.
+*   **Gestión de Apiarios**: Visualización clara del inventario de terrenos con su ubicación y el conteo de colmenas activas calculado en tiempo real. (El mapa con coordenadas GPS está **POR REALIZAR**.)
 *   **Arquitectura Offline-First**: Registro de inspecciones y traslados en el campo 100% sin internet utilizando bases de datos locales y UUIDs para evitar conflictos de sincronización.
 *   **Identificación por Códigos QR**: Escaneo rápido de la colmena mediante la cámara del teléfono para abrir instantáneamente su historial médico y productivo. (**POR REALIZAR**)
 *   **Propiedad de Datos y Seguridad**: Cada apiario, colmena, inspección y traslado está asociado a un `userId`. Las consultas cliente y las reglas de seguridad en servidor (`firestore.rules`) garantizan el aislamiento multi-tenant estricto de los datos y coordenadas geográficas de cada apicultor.
@@ -131,7 +133,7 @@ erDiagram
         boolean tienePostura
         string estadoSanitario
         string enfermedadesDetectadas
-        string notasTexto
+        string notas
         boolean anulada
         string motivoAnulacion
         string anuladaAt
@@ -147,6 +149,8 @@ erDiagram
         string fecha
         string motivo
         string createdAtLocal
+        string numeroColmena
+        string notas
     }
 ```
 
@@ -156,44 +160,36 @@ erDiagram
 
 ```text
 src/
-├── assets/                    # Hojas de estilo y recursos gráficos
-│   └── main.css
-├── config/                    # Configuración e inicialización de SDKs
-│   └── firebase.ts            # Firestore con IndexedDB persistence + Auth
-├── constants/                 # Constantes globales y rutas de navegación
-│   └── index.ts
-├── controllers/               # Controladores reactivos Lit para suscripciones
-│   └── firestore-controller.ts
-├── models/                    # Definiciones de TypeScript e interfaces de dominio
-│   ├── apiario.model.ts
-│   ├── colmena.model.ts
-│   ├── inspeccion.model.ts
-│   └── index.ts
-├── services/                  # Capa de datos y operaciones Firestore
-│   ├── FirestoreService.ts    # Clase base genérica con filtrado por userId
-│   ├── apiario.service.ts
-│   ├── colmena.service.ts
-│   ├── inspeccion.service.ts
-│   └── index.ts
-├── views/                     # Vistas y componentes de interfaz
-│   ├── components/            # Componentes reutilizables
-│   │   ├── apiario-card.ts
-│   │   ├── colmena-card.ts
-│   │   ├── inspeccion-card.ts
-│   │   └── sync-indicator.ts  # Widget de estado de red, pendientes y sync manual
-│   ├── apiario/
-│   │   └── formulario-apiario.ts
-│   ├── colmena/
-│   │   └── formulario-colmena.ts
-│   ├── inspeccion/
-│   │   └── formulario-inspeccion.ts
-│   ├── listado/
-│   │   └── listado-view.ts
-│   └── router.ts              # Enrutador principal de la PWA
-├── main.ts                    # Punto de entrada y registro de Web Components
-└── vite-env.d.ts
+├── config/firebase.ts          # Firestore con persistencia IndexedDB + Auth
+├── constants/                  # Rutas, vistas, colecciones y catálogo de secciones futuras
+├── controllers/                # Controladores reactivos (datos, sincronización, feedback)
+├── models/                     # Interfaces y clases de dominio (apiario, colmena, inspección, traslado)
+├── services/                   # FirestoreService genérico + un servicio por entidad
+├── utils/persistencia.ts       # guardarConSoporteOffline y conTimeout
+├── views/
+│   ├── inicio/                 # Dashboard con contadores y últimas actividades
+│   ├── login/                  # Acceso y registro
+│   ├── apiario|colmena|inspeccion/   # Formularios de alta y traslado
+│   ├── listado/components/     # Listados y tarjetas
+│   ├── mas/                    # Menú de funciones futuras
+│   ├── components/             # app-nav, en-construccion, sync-indicator, traslado-timeline
+│   └── router.ts               # Enrutador con control de sesión
+└── main.ts
 ```
+## ✅ Estado del proyecto
 
+**Implementado:** registro e inicio de sesión, gestión de apiarios y colmenas (alta, baja lógica, búsqueda y filtros), inspecciones con anulación, traslados atómicos con historial, Inicio con indicadores (incluye colmenas en alerta), modo offline con sincronización automática y reglas de seguridad por usuario.
+
+**En construcción (pantallas visibles con aviso):** Tareas, Calendario, Reportes, Producción, Reinas, Mapa, Escaneo de QR, Configuración, nota de voz y fotos en la inspección.
+
+## 🧪 Pruebas
+
+```bash
+npm test                              # unitarias
+npm run test:rules                    # reglas de seguridad (requiere emulador de Firestore)
+npx playwright install chromium       # una sola vez
+npx playwright test --project=chromium  # extremo a extremo
+```
 ---
 
 ## Evidencia de relevamiento con apicultores
