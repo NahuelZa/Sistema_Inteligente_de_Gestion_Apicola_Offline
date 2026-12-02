@@ -105,6 +105,7 @@ export class FormularioApiario extends LitElement {
             placeholder="Ubicación o referencia"
             with-clear
             size="medium"
+            required
           >
           </wa-input>
         </div>
