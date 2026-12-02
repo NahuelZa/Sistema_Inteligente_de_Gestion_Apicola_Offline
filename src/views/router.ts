@@ -167,6 +167,14 @@ export class AppRouter extends LitElement {
                 this.requireAuthAndSetView(VIEWS.TRASLADO)
             ,
         },
+        {
+            path: ROUTES.OTRO,
+            render: () => html`
+                <inicio-view
+                        .apiarios=${this.apiariosController.value}
+                        .colmenas=${this.colmenasController.value}
+                ></inicio-view>`,
+            enter: () => this.requireAuthAndSetView(VIEWS.INICIO),},
     ]);
 
     private requireAuthAndSetView(view: ViewType) {

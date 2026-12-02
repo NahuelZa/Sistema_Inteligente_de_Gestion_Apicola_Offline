@@ -27,7 +27,8 @@ export const ROUTES = {
   LISTADO_COLMENAS: "/colmenas",
   LISTADO_INSPECCIONES: "/inspecciones",
   LISTADO: "/listado",
-  MAS: "/mas"
+  MAS: "/mas",
+  OTRO: "/*"
 } as const;
 
 export const COLLECTIONS = {
