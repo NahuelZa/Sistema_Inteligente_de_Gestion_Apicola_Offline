@@ -31,7 +31,7 @@ function toUserProfile(firebaseUser: FirebaseUser): UserProfile {
 }
 
 /**
- * Servicio de Autenticación y Contexto de Usuario para BeeKeep.
+ * Servicio de Autenticación y Contexto de Usuario para Ziumeñ.
  * Utiliza Firebase Authentication para identificar al apicultor actual
  * y garantizar el aislamiento de datos.
  */

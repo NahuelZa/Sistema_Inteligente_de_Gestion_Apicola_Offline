@@ -34,10 +34,12 @@ export class AppRouter extends LitElement {
     static override properties = {
         currentView: {type: String},
         currentPath: {type: String},
+        listo: {type: Boolean}
     };
 
     private currentView: ViewType;
     private currentPath: string;
+    private listo: boolean;
     private apiariosController = new FirestoreController(this, apiarioService);
     private colmenasController = new FirestoreController(this, colmenaService);
 
@@ -45,6 +47,7 @@ export class AppRouter extends LitElement {
         super();
         this.currentView = VIEWS.LISTADO_APIARIOS;
         this.currentPath = window.location.pathname;
+        this.listo = false;
     }
 
     private router = new Router(this, [
@@ -211,6 +214,7 @@ export class AppRouter extends LitElement {
     private setView(view: ViewType): boolean {
         this.currentView = view;
         this.currentPath = window.location.pathname;
+        this.listo = true;
         return true;
     }
 
@@ -226,7 +230,7 @@ export class AppRouter extends LitElement {
     }
 
     override render() {
-        const conNav = this.currentView !== VIEWS.LOGIN;
+        const conNav = this.listo && this.currentView !== VIEWS.LOGIN;
 
         return html`
             <div class="zi-shell ${conNav ? "" : "zi-shell--sin-nav"}">
