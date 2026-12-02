@@ -44,7 +44,7 @@ export class FirestoreController<T extends DocumentData = DocumentData> implemen
   private options: FirestoreControllerOptions;
   private currentRunId = 0;
   private unsubSync: Unsubscribe | null = null;
-
+  private connected = false;
   public status: TaskStatus = "initial";
   public value: ModeloBase[] = [];
   public error: unknown = null;
@@ -64,7 +64,9 @@ export class FirestoreController<T extends DocumentData = DocumentData> implemen
     return this.status === "pending";
   }
 
+
   hostConnected(): void {
+    this.connected = true;
     if (this.options.autoLoad !== false) {
       void this.loadAndAddListeners();
     }
@@ -72,20 +74,29 @@ export class FirestoreController<T extends DocumentData = DocumentData> implemen
 
   private async loadAndAddListeners() {
     const auth = this.service.getAuthProvider();
-    await auth.isAuthenticated();
-    await this.loadDocuments();
+    const authenticated = await auth.isAuthenticated();
+    // El componente pudo salir de pantalla mientras esperábamos.
+    if (!this.connected || !authenticated) return;
+
+    // Si la primera carga falla, igual enganchamos el listener: cuando haya
+    // sincronización vuelve a intentarlo. El error ya queda en this.error y onError.
+    await this.loadDocuments().catch(() => {});
+    if (!this.connected) return;
+
     const userId = auth.getCurrentUserId();
     if (userId) {
+      this.unsubSync?.();
       const syncListener = new SyncListener(this.service.getFirestore());
       this.unsubSync = syncListener.onSynced(
-        this.service.getCollectionName(),
-        userId,
-        () => this.loadDocuments()
+          this.service.getCollectionName(),
+          userId,
+          () => { this.loadDocuments().catch(() => {}); }
       );
     }
   }
 
   hostDisconnected(): void {
+    this.connected = false;
     // Invalida cualquier petición asíncrona pendiente para evitar carreras al reconectar
     this.currentRunId++;
     this.unsubSync?.();
