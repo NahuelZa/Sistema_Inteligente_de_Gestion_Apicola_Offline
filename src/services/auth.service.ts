@@ -37,7 +37,8 @@ function toUserProfile(firebaseUser: FirebaseUser): UserProfile {
  */
 export class AuthService implements AuthProvider {
   private currentUser: UserProfile | null = null;
-  private userChecked: ((value: boolean | PromiseLike<boolean>) => void) | null = null;
+  /** Se resuelve una sola vez, cuando Firebase informa el estado inicial de la sesión. */
+  private readonly authReady = Promise.withResolvers<void>();
 
   constructor() {
     this.listenForAuthChanges();
@@ -87,29 +88,20 @@ export class AuthService implements AuthProvider {
 
   /**
    * Indica si hay un usuario autenticado.
+   * Espera a que Firebase informe el estado inicial de la sesión y luego responde
+   * según el usuario actual. Es seguro llamarlo varias veces y en cualquier momento.
    */
-  public isAuthenticated(): Promise<boolean> {
-    if (this.currentUser) {
-      return Promise.resolve(true);
-    }
-
-    const {promise, resolve} = Promise.withResolvers<boolean>();
-    this.userChecked = resolve;
-    return promise;
+  public async isAuthenticated(): Promise<boolean> {
+    await this.authReady.promise;
+    return this.currentUser !== null;
   }
-
   /**
    * Escucha los cambios de autenticación de Firebase.
    */
   private listenForAuthChanges(): void {
     onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
-      if (firebaseUser) {
-        this.currentUser = toUserProfile(firebaseUser);
-        this.userChecked?.(true);
-      } else {
-        this.userChecked?.(false);
-        this.currentUser = null;
-      }
+      this.currentUser = firebaseUser ? toUserProfile(firebaseUser) : null;
+      this.authReady.resolve();
     });
   }
 
