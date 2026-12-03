@@ -169,12 +169,14 @@ export class AppRouter extends LitElement {
         },
         {
             path: ROUTES.OTRO,
-            render: () => html`
-                <inicio-view
-                        .apiarios=${this.apiariosController.value}
-                        .colmenas=${this.colmenasController.value}
-                ></inicio-view>`,
-            enter: () => this.requireAuthAndSetView(VIEWS.INICIO),},
+            render: () => nothing,
+            enter: async () => {
+                // replaceState evita que "Atrás" vuelva a la URL inexistente (bucle).
+                window.history.replaceState({}, "", ROUTES.HOME);
+                await this.navigate(ROUTES.HOME);
+                return false;
+            },
+        },
     ]);
 
     private requireAuthAndSetView(view: ViewType) {
@@ -332,8 +334,12 @@ export class AppRouter extends LitElement {
         }
     }
 
-    private handleLogout() {
-        authService.logout();
+    private async handleLogout() {
+        try {
+            await authService.logout();
+        } catch (error) {
+            console.error("Error al cerrar sesión:", error);
+        }
         void this.navigate(ROUTES.LOGIN);
     }
 

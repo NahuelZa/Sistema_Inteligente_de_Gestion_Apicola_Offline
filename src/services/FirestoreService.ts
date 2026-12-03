@@ -11,7 +11,8 @@ import {
   type CollectionReference,
   type DocumentReference,
   type DocumentData,
-  type WithFieldValue
+  type WithFieldValue,
+  type QuerySnapshot,
 } from "firebase/firestore";
 import { db as defaultDb } from "../config/firebase";
 import { authService } from "./auth.service";
@@ -19,7 +20,8 @@ import { type AuthProvider } from "./auth.interface";
 import {type  ModeloBase} from "../models";
 
 export type DocumentWithId<T> = T & { id: string, estaSincronizado?: boolean };
-
+/** Cuánto esperamos al servidor cuando la caché local viene vacía y hay conexión. */
+const ESPERA_SERVIDOR_MS = 3_000;
 /**
  * Clase genérica para abstraer y encapsular el acceso y operaciones con colecciones de Cloud Firestore.
  * Proporciona métodos CRUD, persistencia offline transparente y filtrado por usuario autenticado.
@@ -194,27 +196,48 @@ export class FirestoreService<T extends DocumentData = DocumentData> {
     const createdQuery = query(colRef, where("userId", "==", targetUserId));
 
     return new Promise((resolve, reject) => {
+      let temporizador: ReturnType<typeof setTimeout> | undefined;
+      let terminado = false;
+
+      const terminar = (snapshot: QuerySnapshot<DocumentData>) => {
+        if (terminado) return;
+        terminado = true;
+        clearTimeout(temporizador);
+        unsubscribe(); // lectura puntual: no dejamos el listener abierto
+        resolve(this.snapshotAModelos(snapshot));
+      };
+
       const unsubscribe = onSnapshot(
           createdQuery,
           { includeMetadataChanges: true },
           (snapshot) => {
-            // Lectura puntual: con el primer resultado alcanza. Cerramos el
-            // listener para no dejar conexiones abiertas por cada carga.
-            unsubscribe();
-
-            const docs: ModeloBase[] = snapshot.docs.map((docSnap) => {
-              const rawData = {
-                ...(docSnap.data() as T),
-                id: docSnap.id,
-              };
-              const model = this.createModel(rawData);
-              model.marcarComoSincronizado(!docSnap.metadata.hasPendingWrites);
-              return model;
-            });
-            resolve(docs);
+            // Caché vacía con conexión: puede ser un dispositivo nuevo y el servidor
+            // todavía no respondió. Esperamos un momento antes de responder "sin datos".
+            const cacheVacia = snapshot.metadata?.fromCache && snapshot.empty;
+            if (cacheVacia && navigator.onLine) {
+              temporizador ??= setTimeout(() => terminar(snapshot), ESPERA_SERVIDOR_MS);
+              return;
+            }
+            terminar(snapshot);
           },
-          reject
+          (error) => {
+            terminado = true;
+            clearTimeout(temporizador);
+            reject(error);
+          }
       );
+    });
+  }
+  /** Convierte un snapshot de Firestore en instancias de modelo con su estado de sincronización. */
+  private snapshotAModelos(snapshot: QuerySnapshot<DocumentData>): ModeloBase[] {
+    return snapshot.docs.map((docSnap) => {
+      const rawData = {
+        ...(docSnap.data() as T),
+        id: docSnap.id,
+      };
+      const model = this.createModel(rawData);
+      model.marcarComoSincronizado(!docSnap.metadata.hasPendingWrites);
+      return model;
     });
   }
 
