@@ -179,11 +179,21 @@ export class AppRouter extends LitElement {
 
     private requireAuthAndSetView(view: ViewType) {
         return this.requireAuth(() => {
-            void this.apiariosController.loadDocuments();
-            void this.colmenasController.loadDocuments();
+            this.recargarListas();
             return this.setView(view);
         });
     }
+    /**
+     * Refresca apiarios y colmenas. Si una carga falla, el controlador ya guarda
+     * el error en su estado; acá solo evitamos un rechazo sin capturar.
+     */
+    private recargarListas(): void {
+        this.apiariosController.loadDocuments()
+            .catch((error) => console.error("Error al recargar apiarios:", error));
+        this.colmenasController.loadDocuments()
+            .catch((error) => console.error("Error al recargar colmenas:", error));
+    }
+
 
     override createRenderRoot() {
         return this;
