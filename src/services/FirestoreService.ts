@@ -102,7 +102,7 @@ export class FirestoreService<T extends DocumentData = DocumentData> {
    * @param data Datos del documento a almacenar.
    * @returns Identificador asignado al nuevo documento.
    */
-  @FirestoreService.withTimeout(3_000)
+  @FirestoreService.withTimeout(5_000)
   public async create(data: WithFieldValue<Omit<T, "id">>): Promise<string> {
     const currentUserId = this.auth.getCurrentUserId();
     if (!currentUserId) {
