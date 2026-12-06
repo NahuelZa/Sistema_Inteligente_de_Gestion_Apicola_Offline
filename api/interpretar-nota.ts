@@ -14,8 +14,9 @@
  */
 import { importX509, jwtVerify } from "jose";
 
-const MODELO_POR_DEFECTO = "gemini-3.8-flash";
-const TIMEOUT_IA_MS = 15_000;
+const MODELO_POR_DEFECTO = "gemini-3.5-flash-lite";
+const MODELO_RESPALDO_POR_DEFECTO = "gemini-3.5-flash";
+const TIMEOUT_IA_MS = 10_000;
 const MAX_TEXTO = 2000;
 const MAX_CATALOGO = 200;
 const MAX_CUERPO = 60_000;
@@ -36,7 +37,8 @@ class ErrorApi extends Error {
     constructor(
         public estado: number,
         public codigo: string,
-        mensaje: string
+        mensaje: string,
+        public reintentable = false
     ) {
         super(mensaje);
     }
@@ -200,7 +202,7 @@ function construirInstrucciones(e: EntradaNota): string {
         "Acciones posibles: crear_apiario, crear_colmena, registrar_inspeccion.",
         "- Devolvé una acción solo si la persona lo dice claramente. Si la nota no tiene nada accionable, devolvé una lista vacía.",
         "- No inventes datos. Todo campo que la nota no mencione va en null.",
-        "- Para referirte a apiarios o colmenas que ya existen usá SOLO estas referencias. Si no hay una coincidencia clara, poné null:",
+        "- Para referirte a apiarios o colmenas que ya existen, en apiarioRef y colmenaRef escribí ÚNICAMENTE el código de esta lista (por ejemplo A1 o C1), nunca el nombre ni el número de la colmena. Si no hay una coincidencia clara, poné null:",
         "Apiarios:",
         apiarios,
         "Colmenas:",
@@ -221,8 +223,8 @@ function construirInstrucciones(e: EntradaNota): string {
     ].join("\n");
 }
 
-async function interpretarConGemini(entrada: EntradaNota, apiKey: string): Promise<unknown> {
-    const modelo = process.env["GEMINI_MODEL"] || MODELO_POR_DEFECTO;
+/** Llama a un modelo concreto. Marca como "reintentable" lo que podría funcionar con otro modelo. */
+async function llamarModelo(modelo: string, entrada: EntradaNota, apiKey: string): Promise<unknown> {
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelo)}:generateContent`;
 
     const controlador = new AbortController();
@@ -244,20 +246,32 @@ async function interpretarConGemini(entrada: EntradaNota, apiKey: string): Promi
             }),
             signal: controlador.signal,
         });
-    } catch {
-        throw new ErrorApi(504, "ia_sin_respuesta", "La IA tardó demasiado o no respondió. Probá de nuevo.");
+    } catch (error) {
+        const abortado = error instanceof Error && error.name === "AbortError";
+        // Sin datos del usuario: solo el motivo técnico, para diagnosticar en los logs de Vercel.
+        console.error(
+            `Falló la llamada a Gemini (${modelo}):`,
+            abortado ? `sin respuesta tras ${TIMEOUT_IA_MS} ms` : error
+        );
+        throw new ErrorApi(504, "ia_sin_respuesta", "La IA tardó demasiado o no respondió. Probá de nuevo.", true);
     } finally {
         clearTimeout(temporizador);
     }
 
     if (!respuesta.ok) {
-        console.error("Gemini respondió con error", respuesta.status);
+        console.error(`Gemini (${modelo}) respondió con error`, respuesta.status);
         if (respuesta.status === 400 || respuesta.status === 404) {
             // Suelen ser problemas de configuración (modelo o formato del pedido): ayuda a diagnosticar.
             console.error((await respuesta.text()).slice(0, 300));
         }
         if (respuesta.status === 429) {
-            throw new ErrorApi(429, "limite_ia", "Se alcanzó el límite gratuito de la IA. Probá en unos minutos.");
+            throw new ErrorApi(429, "limite_ia", "Se alcanzó el límite gratuito de la IA. Probá en unos minutos.", true);
+        }
+        if (respuesta.status === 500 || respuesta.status === 503) {
+            throw new ErrorApi(503, "ia_saturada", "La IA tiene mucha demanda en este momento. Probá de nuevo en unos minutos.", true);
+        }
+        if (respuesta.status === 404) {
+            throw new ErrorApi(503, "ia_modelo", "El modelo de IA configurado no está disponible.", true);
         }
         throw new ErrorApi(502, "ia_error", "La IA no pudo procesar la nota.");
     }
@@ -265,15 +279,36 @@ async function interpretarConGemini(entrada: EntradaNota, apiKey: string): Promi
     const datos = await respuesta.json();
     const texto = datos?.candidates?.[0]?.content?.parts?.[0]?.text;
     if (typeof texto !== "string") {
-        throw new ErrorApi(502, "ia_vacia", "La IA no devolvió una respuesta utilizable.");
+        throw new ErrorApi(502, "ia_vacia", "La IA no devolvió una respuesta utilizable.", true);
     }
     try {
         return JSON.parse(texto);
     } catch {
-        throw new ErrorApi(502, "ia_formato", "La IA devolvió un formato inesperado.");
+        throw new ErrorApi(502, "ia_formato", "La IA devolvió un formato inesperado.", true);
     }
 }
 
+/** Prueba el modelo principal y, si no está disponible, el de respaldo. */
+async function interpretarConGemini(
+    entrada: EntradaNota,
+    apiKey: string
+): Promise<{ resultado: unknown; modelo: string }> {
+    const principal = process.env["GEMINI_MODEL"] || MODELO_POR_DEFECTO;
+    const respaldo = process.env["GEMINI_MODEL_RESPALDO"] || MODELO_RESPALDO_POR_DEFECTO;
+    const modelos = principal === respaldo ? [principal] : [principal, respaldo];
+
+    let ultimoError: ErrorApi | null = null;
+    for (const modelo of modelos) {
+        try {
+            return { resultado: await llamarModelo(modelo, entrada, apiKey), modelo };
+        } catch (error) {
+            if (!(error instanceof ErrorApi) || !error.reintentable) throw error;
+            ultimoError = error;
+            console.warn(`Modelo ${modelo} no disponible (${error.codigo}); se prueba el siguiente.`);
+        }
+    }
+    throw ultimoError ?? new ErrorApi(502, "ia_error", "La IA no pudo procesar la nota.");
+}
 // ---------- Punto de entrada ----------
 
 export default {

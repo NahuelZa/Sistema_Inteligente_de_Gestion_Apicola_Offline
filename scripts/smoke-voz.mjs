@@ -40,6 +40,7 @@ if (token) {
         { method: "POST", headers: { ...json, Authorization: `Bearer ${token}` }, body: JSON.stringify(nota) },
         200, (c) => c.ok === true && Array.isArray(c.resultado?.acciones));
     console.log("Respuesta de la IA:\n", JSON.stringify(cuerpo?.resultado, null, 2));
+    console.log("Modelo que respondió:", cuerpo?.modelo);
 } else {
     console.log("(sin TOKEN: se omite la prueba con sesión válida)");
 }
