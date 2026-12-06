@@ -354,8 +354,8 @@ export default {
 
         // 4. IA.
         try {
-            const resultado = await interpretarConGemini(entrada, apiKey);
-            return Response.json({ ok: true, resultado }, { headers: { "Cache-Control": "no-store" } });
+            const { resultado, modelo } = await interpretarConGemini(entrada, apiKey);
+            return Response.json({ ok: true, resultado, modelo }, { headers: { "Cache-Control": "no-store" } });
         } catch (error) {
             if (error instanceof ErrorApi) return responder(error.estado, error.codigo, error.message);
             console.error("Error inesperado", error);
