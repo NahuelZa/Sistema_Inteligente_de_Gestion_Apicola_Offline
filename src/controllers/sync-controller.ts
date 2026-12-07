@@ -1,5 +1,5 @@
 import {type ReactiveController, type ReactiveControllerHost} from "lit";
-import {waitForPendingWrites, enableNetwork, type Unsubscribe} from "firebase/firestore";
+import {waitForPendingWrites, type Unsubscribe} from "firebase/firestore";
 import {onAuthStateChanged, type Unsubscribe as AuthUnsubscribe} from "firebase/auth";
 import {db, auth} from "../config/firebase";
 import {FirestoreService, SyncListener} from "../services";
@@ -175,9 +175,6 @@ export class SyncController implements ReactiveController {
 
         try {
             this.updateState({isSyncing: true, errorMessage: null});
-
-            await enableNetwork(db).catch(() => {
-            });
             await waitForPendingWrites(db);
 
             const now = new Date();
