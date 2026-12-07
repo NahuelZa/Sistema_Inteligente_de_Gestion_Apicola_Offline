@@ -65,7 +65,7 @@ export class SyncController implements ReactiveController {
     }
 
     private loadLastSyncTime(): Date | null {
-        const stored = localStorage.getItem(LAST_SYNC_KEY) || localStorage.getItem("beekeep_last_sync_timestamp");
+        const stored = localStorage.getItem(LAST_SYNC_KEY);
         return stored ? new Date(stored) : null;
     }
 
