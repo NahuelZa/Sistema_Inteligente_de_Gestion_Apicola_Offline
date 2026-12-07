@@ -1,5 +1,5 @@
 import { nothing, type ReactiveController, type ReactiveControllerHost } from "lit";
-import {type DocumentData, type Unsubscribe, type WithFieldValue} from "firebase/firestore";
+import {type DocumentData, type WithFieldValue} from "firebase/firestore";
 import {type FirestoreService, syncListener} from "../services";
 import { ModeloBase } from "../models";
 
@@ -43,7 +43,6 @@ export class FirestoreController<T extends DocumentData = DocumentData> implemen
   private service: FirestoreService<T>;
   private options: FirestoreControllerOptions;
   private currentRunId = 0;
-  private unsubSync: Unsubscribe | null = null;
   private connected = false;
   public status: TaskStatus = "initial";
   public value: ModeloBase[] = [];
@@ -85,8 +84,9 @@ export class FirestoreController<T extends DocumentData = DocumentData> implemen
 
     const userId = auth.getCurrentUserId();
     if (userId) {
-      this.unsubSync?.();
-      this.unsubSync = syncListener.onSynced(
+      syncListener.unsubscribeFor(this);
+      syncListener.onSyncedFor(
+          this,
           this.service.getCollectionName(),
           userId,
           () => { this.loadDocuments().catch(() => {}); }
@@ -98,8 +98,7 @@ export class FirestoreController<T extends DocumentData = DocumentData> implemen
     this.connected = false;
     // Invalida cualquier petición asíncrona pendiente para evitar carreras al reconectar
     this.currentRunId++;
-    this.unsubSync?.();
-    this.unsubSync = null;
+    syncListener.unsubscribeFor(this);
   }
 
   /**
