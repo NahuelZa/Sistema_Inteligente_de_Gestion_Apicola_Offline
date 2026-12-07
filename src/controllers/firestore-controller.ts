@@ -1,6 +1,6 @@
 import { nothing, type ReactiveController, type ReactiveControllerHost } from "lit";
 import {type DocumentData, type Unsubscribe, type WithFieldValue} from "firebase/firestore";
-import {type FirestoreService, SyncListener} from "../services";
+import {type FirestoreService, syncListener} from "../services";
 import { ModeloBase } from "../models";
 
 export type TaskStatus = "initial" | "pending" | "complete" | "error";
@@ -86,7 +86,6 @@ export class FirestoreController<T extends DocumentData = DocumentData> implemen
     const userId = auth.getCurrentUserId();
     if (userId) {
       this.unsubSync?.();
-      const syncListener = new SyncListener(this.service.getFirestore());
       this.unsubSync = syncListener.onSynced(
           this.service.getCollectionName(),
           userId,

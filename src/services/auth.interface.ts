@@ -6,4 +6,6 @@
 export interface AuthProvider {
   getCurrentUserId(): string | null;
   isAuthenticated(): Promise<boolean>;
+  onAuthStateChangeFor(subscriber: object, callback: (userId: string | null) => void): () => void;
+  unsubscribeFor(subscriber: object): void;
 }

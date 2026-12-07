@@ -1,4 +1,5 @@
-import { collection, query, where, onSnapshot, type Firestore, type Unsubscribe } from "firebase/firestore";
+import { collection, query, where, onSnapshot, waitForPendingWrites, type Firestore, type Unsubscribe } from "firebase/firestore";
+import { db as defaultDb } from "../config/firebase";
 
 /**
  * Clase dedicada a gestionar listeners de sincronización con Firestore.
@@ -7,9 +8,17 @@ import { collection, query, where, onSnapshot, type Firestore, type Unsubscribe 
  */
 export class SyncListener {
   private firestore: Firestore;
+  private pendingWritesUnsubscribes = new Map<object, Unsubscribe[]>();
 
-  constructor(firestore: Firestore) {
+  constructor(firestore: Firestore = defaultDb) {
     this.firestore = firestore;
+  }
+
+  /**
+   * Espera a que todas las escrituras locales pendientes se confirmen con el servidor.
+   */
+  public async waitForPendingWrites(): Promise<void> {
+    await waitForPendingWrites(this.firestore);
   }
 
   /**
@@ -45,13 +54,15 @@ export class SyncListener {
 
   /**
    * Suscribe un listener para observar en tiempo real si existen escrituras pendientes de sincronización (offline)
-   * para los documentos del usuario en esta colección.
+   * para los documentos del usuario en esta colección, asociado a un suscriptor para su posterior limpieza.
+   * @param subscriber Objeto dueño de la suscripción (ej. el controlador que la registra).
    * @param collectionName Nombre de la colección a monitorear.
    * @param userId Identificador del usuario.
    * @param callback Callback que recibe un booleano indicando si hay escrituras pendientes.
    * @returns Función Unsubscribe para cancelar la suscripción.
    */
-  public onPendingWritesChange(
+  public onPendingWritesChangeFor(
+    subscriber: object,
     collectionName: string,
     userId: string,
     callback: (hasPending: boolean) => void
@@ -59,7 +70,7 @@ export class SyncListener {
     const colRef = collection(this.firestore, collectionName);
     const userQuery = query(colRef, where("userId", "==", userId));
 
-    return onSnapshot(
+    const unsubscribe = onSnapshot(
       userQuery,
       { includeMetadataChanges: true },
       (snapshot) => {
@@ -69,5 +80,21 @@ export class SyncListener {
         console.error(`Error en listener de pending writes para "${collectionName}":`, error);
       }
     );
+    const list = this.pendingWritesUnsubscribes.get(subscriber) ?? [];
+    list.push(unsubscribe);
+    this.pendingWritesUnsubscribes.set(subscriber, list);
+    return unsubscribe;
+  }
+
+  /**
+   * Cancela todas las suscripciones de cambios pendientes registradas para el suscriptor indicado.
+   */
+  public unsubscribeFor(subscriber: object): void {
+    const unsubscribes = this.pendingWritesUnsubscribes.get(subscriber);
+    if (!unsubscribes) return;
+    unsubscribes.forEach((unsub) => unsub());
+    this.pendingWritesUnsubscribes.delete(subscriber);
   }
 }
+
+export const syncListener = new SyncListener();

@@ -3,6 +3,7 @@ import {
   createUserWithEmailAndPassword,
   signOut,
   onAuthStateChanged,
+  type Unsubscribe,
   type User as FirebaseUser
 } from "firebase/auth";
 import { auth } from "../config/firebase";
@@ -39,6 +40,7 @@ export class AuthService implements AuthProvider {
   private currentUser: UserProfile | null = null;
   /** Se resuelve una sola vez, cuando Firebase informa el estado inicial de la sesión. */
   private readonly authReady = Promise.withResolvers<void>();
+  private authStateUnsubscribes = new Map<object, Unsubscribe[]>();
 
   constructor() {
     this.listenForAuthChanges();
@@ -95,6 +97,33 @@ export class AuthService implements AuthProvider {
     await this.authReady.promise;
     return this.currentUser !== null;
   }
+
+  /**
+   * Suscribe un listener a los cambios de estado de autenticación asociado a un suscriptor.
+   */
+  public onAuthStateChangeFor(
+    subscriber: object,
+    callback: (userId: string | null) => void
+  ): () => void {
+    const unsubscribe = onAuthStateChanged(auth, (firebaseUser: FirebaseUser | null) => {
+      callback(firebaseUser ? firebaseUser.uid : null);
+    });
+    const list = this.authStateUnsubscribes.get(subscriber) ?? [];
+    list.push(unsubscribe);
+    this.authStateUnsubscribes.set(subscriber, list);
+    return unsubscribe;
+  }
+
+  /**
+   * Cancela todas las suscripciones a cambios de autenticación registradas para el suscriptor indicado.
+   */
+  public unsubscribeFor(subscriber: object): void {
+    const unsubscribes = this.authStateUnsubscribes.get(subscriber);
+    if (!unsubscribes) return;
+    unsubscribes.forEach((unsub) => unsub());
+    this.authStateUnsubscribes.delete(subscriber);
+  }
+
   /**
    * Escucha los cambios de autenticación de Firebase.
    */

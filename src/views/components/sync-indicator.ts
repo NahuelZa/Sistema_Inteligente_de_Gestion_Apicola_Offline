@@ -1,6 +1,7 @@
 import { LitElement, html, nothing } from "lit";
 import { customElement, state } from "lit/decorators.js";
 import { SyncController } from "../../controllers";
+import { authService, syncListener } from "../../services";
 
 
 /**
@@ -10,7 +11,7 @@ import { SyncController } from "../../controllers";
  */
 @customElement("sync-indicator")
 export class SyncIndicator extends LitElement {
-  private syncCtrl = new SyncController(this);
+  private syncCtrl = new SyncController(this, authService, syncListener);
   @state() private feedbackMessage: string | null = null;
   @state() private feedbackType: "success" | "warning" | "danger" = "success";
 

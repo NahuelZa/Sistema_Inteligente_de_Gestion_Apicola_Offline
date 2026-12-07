@@ -1,8 +1,5 @@
 import {type ReactiveController, type ReactiveControllerHost} from "lit";
-import {waitForPendingWrites, type Unsubscribe} from "firebase/firestore";
-import {onAuthStateChanged, type Unsubscribe as AuthUnsubscribe} from "firebase/auth";
-import {db, auth} from "../config/firebase";
-import {FirestoreService, SyncListener} from "../services";
+import {FirestoreService, type SyncListener, type AuthProvider} from "../services";
 
 export interface SyncState {
     isOnline: boolean;
@@ -20,8 +17,8 @@ const LAST_SYNC_KEY = "beekeep_last_sync_time";
  */
 export class SyncController implements ReactiveController {
     private host: ReactiveControllerHost;
-    private authUnsubscribe: AuthUnsubscribe | null = null;
-    private snapshotUnsubscribes: Unsubscribe[] = [];
+    private auth: AuthProvider;
+    private syncListener: SyncListener;
     private pendingCollections: string[] = [];
 
     public state: SyncState = {
@@ -32,8 +29,14 @@ export class SyncController implements ReactiveController {
         errorMessage: null,
     };
 
-    constructor(host: ReactiveControllerHost) {
+    constructor(
+        host: ReactiveControllerHost,
+        auth: AuthProvider,
+        syncListener: SyncListener
+    ) {
         this.host = host;
+        this.auth = auth;
+        this.syncListener = syncListener;
         host.addController(this);
     }
 
@@ -96,8 +99,8 @@ export class SyncController implements ReactiveController {
 
         services.forEach((service) => {
             try {
-                const syncListener = new SyncListener(service.getFirestore());
-                const unsubscribe = syncListener.onPendingWritesChange(
+                this.syncListener.onPendingWritesChangeFor(
+                    this,
                     service.getCollectionName(),
                     userId,
                     (hasPendingChanges) => {
@@ -119,7 +122,6 @@ export class SyncController implements ReactiveController {
                         }
                     }
                 );
-                this.snapshotUnsubscribes.push(unsubscribe);
             } catch (err) {
                 console.error(`Error configurando listener para ${service.getCollectionName()}:`, err);
             }
@@ -127,8 +129,7 @@ export class SyncController implements ReactiveController {
     }
 
     private cleanupSnapshotListeners(): void {
-        this.snapshotUnsubscribes.forEach((unsub) => unsub());
-        this.snapshotUnsubscribes = [];
+        this.syncListener.unsubscribeFor(this);
         this.pendingCollections = [];
     }
 
@@ -136,28 +137,25 @@ export class SyncController implements ReactiveController {
         window.addEventListener("online", this.handleOnline);
         window.addEventListener("offline", this.handleOffline);
 
-      this.authUnsubscribe = onAuthStateChanged(auth, (user) => {
-        if (user) {
-          this.setupSnapshotListeners(user.uid);
-          // Primera vez en este dispositivo: con conexión, confirmamos que no hay
-          // nada pendiente en vez de mostrar "Nunca sincronizado" indefinidamente.
-          if (navigator.onLine && this.state.lastSyncTime === null) {
-            void this.sync();
-          }
-        } else {
-          this.cleanupSnapshotListeners();
-        }
-      });
+        this.auth.onAuthStateChangeFor(this, (userId) => {
+            if (userId) {
+                this.setupSnapshotListeners(userId);
+                // Primera vez en este dispositivo: con conexión, confirmamos que no hay
+                // nada pendiente en vez de mostrar "Nunca sincronizado" indefinidamente.
+                if (navigator.onLine && this.state.lastSyncTime === null) {
+                    void this.sync();
+                }
+            } else {
+                this.cleanupSnapshotListeners();
+            }
+        });
     }
 
     hostDisconnected(): void {
         window.removeEventListener("online", this.handleOnline);
         window.removeEventListener("offline", this.handleOffline);
 
-        if (this.authUnsubscribe) {
-            this.authUnsubscribe();
-            this.authUnsubscribe = null;
-        }
+        this.auth.unsubscribeFor(this);
         this.cleanupSnapshotListeners();
     }
 
@@ -175,7 +173,7 @@ export class SyncController implements ReactiveController {
 
         try {
             this.updateState({isSyncing: true, errorMessage: null});
-            await waitForPendingWrites(db);
+            await this.syncListener.waitForPendingWrites();
 
             const now = new Date();
             this.saveLastSyncTime(now);
