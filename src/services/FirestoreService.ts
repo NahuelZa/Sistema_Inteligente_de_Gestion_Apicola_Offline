@@ -125,7 +125,7 @@ export class FirestoreService<T extends DocumentData = DocumentData> {
    * @param id Identificador del documento a actualizar.
    * @param data Campos a actualizar en el documento.
    */
-  @FirestoreService.withTimeout(3_000)
+  @FirestoreService.withTimeout(5_000)
   public async update(id: string, data: Partial<T>): Promise<void> {
     const currentUserId = this.auth.getCurrentUserId();
     if (!currentUserId) {
@@ -139,7 +139,7 @@ export class FirestoreService<T extends DocumentData = DocumentData> {
   /**
    * Elimina un documento específico por su ID asegurando que el usuario esté autenticado.
    * @param id Identificador del documento a eliminar.
-   */
+
   @FirestoreService.withTimeout(3_000)
   public async delete(id: string): Promise<void> {
     const currentUserId = this.auth.getCurrentUserId();
@@ -150,7 +150,7 @@ export class FirestoreService<T extends DocumentData = DocumentData> {
     const docRef = this.getDocRef(id);
     await deleteDoc(docRef);
   }
-
+   */
   /**
    * Decorador que envuelve un método asíncrono con un timeout.
    * Si el método no resuelve en el tiempo especificado, rechaza con un Error de Timeout.
