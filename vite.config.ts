@@ -49,17 +49,6 @@ export default defineConfig({
                             }
                         }
                     },
-                    {
-                        urlPattern: /^https:\/\/firestore\.googleapis\.com\/.*/i,
-                        handler: 'StaleWhileRevalidate',
-                        options: {
-                            cacheName: 'firestore-cache',
-                            expiration: {
-                                maxEntries: 50,
-                                maxAgeSeconds: 60 * 60 * 24
-                            }
-                        }
-                    }
                 ]
             }
         })

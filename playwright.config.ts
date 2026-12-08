@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test';
 /**
  * Playwright configuration for integration tests.
  *
- * Tests run against the Vite dev server started via the `webServer` block.
+ * Tests run against the production preview started via the `webServer` block.
  * To run tests:
  *   - Headless:  npx playwright test
  *   - UI Mode:   npx playwright test --ui
@@ -24,10 +24,10 @@ export default defineConfig({
   },
 
   webServer: {
-    command: 'npm run dev',
+    command: 'npm run build && npm run preview -- --host 127.0.0.1 --port 5173 --strictPort',
     port: 5173,
     timeout: 120 * 1000,
-    reuseExistingServer: !process.env.CI,
+    reuseExistingServer: false,
   },
 
   projects: [
