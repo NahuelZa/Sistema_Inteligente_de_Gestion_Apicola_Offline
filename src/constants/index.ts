@@ -12,6 +12,7 @@ export const VIEWS = {
   MAS: "mas",
   INICIO: "inicio",
   PROXIMAMENTE: "proximamente",
+  NOTA_VOZ: "nota-voz"
 } as const;
 
 export type ViewType = (typeof VIEWS)[keyof typeof VIEWS];
@@ -28,6 +29,7 @@ export const ROUTES = {
   LISTADO_INSPECCIONES: "/inspecciones",
   LISTADO: "/listado",
   MAS: "/mas",
+  NOTA_VOZ: "/nota-voz",
   OTRO: "/*"
 } as const;
 

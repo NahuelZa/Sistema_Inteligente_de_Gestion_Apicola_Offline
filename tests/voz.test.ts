@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { validarRespuestaIA, LIMITES, ENFERMEDADES_NO_EVALUADO } from "../src/voz/esquema";
-
+import { agregarFrase, unirTranscripcion, mensajeDeErrorDictado } from "../src/voz/dictado";
 const HOY = "2026-12-03";
 const CATALOGO = { apiarios: ["A1", "A2"], colmenas: ["C1", "C2"] };
 const validar = (raw: unknown) => validarRespuestaIA(raw, CATALOGO, HOY);
@@ -181,5 +181,48 @@ describe("validarRespuestaIA - inspección", () => {
 
         expect(datosDe(r).fecha).toBe("2026-11-30");
         expect(r.acciones[0].asumidos).not.toContain("fecha");
+    });
+});
+describe("dictado - funciones de texto", () => {
+    it("agrega frases en orden e ignora las vacías", () => {
+        let frases: string[] = [];
+        frases = agregarFrase(frases, "Revisé la colmena tres");
+        frases = agregarFrase(frases, "   ");
+        frases = agregarFrase(frases, " hay varroa ");
+
+        expect(frases).toEqual(["Revisé la colmena tres", "hay varroa"]);
+    });
+
+    it("reemplaza la frase anterior si la nueva la repite y la extiende", () => {
+        let frases: string[] = [];
+        frases = agregarFrase(frases, "hola");
+        frases = agregarFrase(frases, "Hola cómo estás");
+
+        expect(frases).toEqual(["Hola cómo estás"]);
+    });
+
+    it("no reemplaza si la nueva frase no empieza igual", () => {
+        const frases = agregarFrase(["la población es alta"], "vi la reina");
+
+        expect(frases).toEqual(["la población es alta", "vi la reina"]);
+    });
+
+    it("no modifica la lista original", () => {
+        const original = ["uno"];
+        agregarFrase(original, "dos");
+
+        expect(original).toEqual(["uno"]);
+    });
+
+    it("une lo escrito con lo dictado sin espacios sobrantes", () => {
+        expect(unirTranscripcion("", ["hola", "mundo"])).toBe("hola mundo");
+        expect(unirTranscripcion("  Revisé ", ["la colmena 3"])).toBe("Revisé la colmena 3");
+        expect(unirTranscripcion("solo escrito", [])).toBe("solo escrito");
+    });
+
+    it("traduce los errores conocidos y menciona el código de los desconocidos", () => {
+        expect(mensajeDeErrorDictado("not-allowed")).toContain("micrófono");
+        expect(mensajeDeErrorDictado("network")).toContain("internet");
+        expect(mensajeDeErrorDictado("raro")).toContain("raro");
     });
 });
