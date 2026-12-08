@@ -217,7 +217,6 @@ describe("Cloud Firestore Security Rules & Multi-Tenant Isolation", () => {
       // Update debe fallar
       await assertFails(updateDoc(trasladoRef, { motivo: "Modificado" }));
 
-
     });
   });
 });

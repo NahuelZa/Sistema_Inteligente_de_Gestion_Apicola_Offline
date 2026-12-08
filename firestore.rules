@@ -33,13 +33,14 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-
-    match /inspecciones/{inspeccionId} {
-      allow read: if isOwner(resource.data.userId);
-      allow create: if isOwner(request.resource.data.userId);
-      allow update: if isOwnerForUpdate();
-      allow delete: if false;
-    }
+  match /inspecciones/{inspeccionId} {
+         allow read: if isOwner(resource.data.userId);
+         allow create: if isOwner(request.resource.data.userId);
+         allow update: if isOwnerForUpdate()
+           && request.resource.data.diff(resource.data).affectedKeys()
+                .hasOnly(['anulada', 'motivoAnulacion', 'anuladaAt']);
+         allow delete: if false;
+       }
 
 
     match /historial_traslados/{trasladoId} {
