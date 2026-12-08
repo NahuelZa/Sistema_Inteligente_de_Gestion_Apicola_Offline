@@ -58,8 +58,8 @@ service cloud.firestore {
       allow read: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId)
         && belongsToCurrentUser('colmenas', request.resource.data.colmenaId)
-        && belongsToCurrentUser('apiarios', request.resource.data.origenId)
-        && belongsToCurrentUser('apiarios', request.resource.data.destinoId);
+        && belongsToCurrentUser('apiarios', request.resource.data.apiarioOrigenId)
+        && belongsToCurrentUser('apiarios', request.resource.data.apiarioDestinoId);
       allow update, delete: if false;
     }
 

@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   doc,
+  deleteDoc,
   getDoc,
   setDoc,
   updateDoc,
@@ -70,7 +71,7 @@ describe("Cloud Firestore Security Rules & Multi-Tenant Isolation", () => {
   });
 
   describe("2. Operaciones Propias del Usuario (Usuario A)", () => {
-    it("debe permitir crear, leer, actualizar y eliminar sus propios apiarios", async () => {
+    it("debe permitir crear, leer y actualizar sus propios apiarios, pero no eliminarlos físicamente", async () => {
       const dbA = testEnv.authenticatedContext(USER_A).firestore();
       const apiarioRef = doc(dbA, "apiarios", "apiario-a1");
 
@@ -82,27 +83,48 @@ describe("Cloud Firestore Security Rules & Multi-Tenant Isolation", () => {
 
       // Update
       await assertSucceeds(updateDoc(apiarioRef, { userId: USER_A, nombre: "Valle Hermoso Modificado" }));
+      await assertFails(deleteDoc(apiarioRef));
 
 
     });
 
-    it("debe permitir crear, leer, actualizar y eliminar sus propias colmenas", async () => {
+    it("debe permitir crear, leer y actualizar sus propias colmenas, pero no eliminarlas físicamente", async () => {
       const dbA = testEnv.authenticatedContext(USER_A).firestore();
+      await assertSucceeds(setDoc(doc(dbA, "apiarios", "apiario-a1"), {
+        userId: USER_A,
+        nombre: "Apiario de prueba",
+      }));
       const colmenaRef = doc(dbA, "colmenas", "colmena-a1");
 
       await assertSucceeds(setDoc(colmenaRef, { userId: USER_A, apiarioId: "apiario-a1", numeroColmena: "COL-001" }));
       await assertSucceeds(getDoc(colmenaRef));
       await assertSucceeds(updateDoc(colmenaRef, { userId: USER_A, estado: "fuerte" }));
+      await assertFails(deleteDoc(colmenaRef));
 
     });
 
-    it("debe permitir crear, leer, actualizar y eliminar sus propias inspecciones", async () => {
+    it("debe permitir crear, leer y anular sus propias inspecciones, pero no eliminarlas físicamente", async () => {
       const dbA = testEnv.authenticatedContext(USER_A).firestore();
       const inspeccionRef = doc(dbA, "inspecciones", "inspeccion-a1");
 
-      await assertSucceeds(setDoc(inspeccionRef, { userId: USER_A, colmenaId: "colmena-a1", poblacion: "óptima", reinaVista: true }));
+      await assertSucceeds(setDoc(doc(dbA, "apiarios", "apiario-inspeccion-a1"), {
+        userId: USER_A,
+        nombre: "Apiario de inspección",
+      }));
+      await assertSucceeds(setDoc(doc(dbA, "colmenas", "colmena-inspeccion-a1"), {
+        userId: USER_A,
+        apiarioId: "apiario-inspeccion-a1",
+        numeroColmena: "COL-INS-001",
+      }));
+      await assertSucceeds(setDoc(inspeccionRef, { userId: USER_A, colmenaId: "colmena-inspeccion-a1", poblacion: "óptima", reinaVista: true }));
       await assertSucceeds(getDoc(inspeccionRef));
-      await assertSucceeds(updateDoc(inspeccionRef, { userId: USER_A, reinaVista: false }));
+      await assertSucceeds(updateDoc(inspeccionRef, {
+        userId: USER_A,
+        anulada: true,
+        motivoAnulacion: "Error de carga",
+        anuladaAt: "2026-12-08T12:00:00.000Z",
+      }));
+      await assertFails(deleteDoc(inspeccionRef));
 
     });
   });
@@ -186,6 +208,23 @@ describe("Cloud Firestore Security Rules & Multi-Tenant Isolation", () => {
   });
 
   describe("4. Inmutabilidad de historial_traslados (Append-Only)", () => {
+    beforeEach(async () => {
+      const dbA = testEnv.authenticatedContext(USER_A).firestore();
+      await assertSucceeds(setDoc(doc(dbA, "apiarios", "apiario-1"), {
+        userId: USER_A,
+        nombre: "Apiario de origen",
+      }));
+      await assertSucceeds(setDoc(doc(dbA, "apiarios", "apiario-2"), {
+        userId: USER_A,
+        nombre: "Apiario de destino",
+      }));
+      await assertSucceeds(setDoc(doc(dbA, "colmenas", "colmena-a1"), {
+        userId: USER_A,
+        apiarioId: "apiario-1",
+        numeroColmena: "COL-001",
+      }));
+    });
+
     it("permite a un usuario autenticado registrar y consultar traslados propios", async () => {
       const dbA = testEnv.authenticatedContext(USER_A).firestore();
       const trasladoRef = doc(dbA, "historial_traslados", "traslado-a1");
@@ -211,11 +250,14 @@ describe("Cloud Firestore Security Rules & Multi-Tenant Isolation", () => {
       await assertSucceeds(setDoc(trasladoRef, {
         userId: USER_A,
         colmenaId: "colmena-a1",
+        apiarioOrigenId: "apiario-1",
+        apiarioDestinoId: "apiario-2",
         motivo: "Original"
       }));
 
       // Update debe fallar
       await assertFails(updateDoc(trasladoRef, { motivo: "Modificado" }));
+      await assertFails(deleteDoc(trasladoRef));
 
     });
   });
