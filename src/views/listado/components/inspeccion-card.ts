@@ -61,7 +61,8 @@ export class InspeccionCard extends LitElement {
                 <div slot="header" class="wa-cluster wa-gap-xs wa-align-items-center">
                     <wa-icon name="clipboard-check" style="color: var(--wa-color-brand); font-size: 1.15rem;"></wa-icon>
                     <strong class="wa-heading-s">Inspección - ${colmenaLabel}</strong>
-                    ${esAnulada ? html`<wa-badge variant="danger" appearance="accent" size="small">Anulada</wa-badge>` : nothing}
+                    ${esAnulada ? html`
+                        <wa-badge variant="danger" appearance="accent" size="small">Anulada</wa-badge>` : nothing}
                 </div>
                 <div slot="header-actions">
                     <document-sync-status .documento=${this.inspeccion}></document-sync-status>
@@ -140,18 +141,20 @@ export class InspeccionCard extends LitElement {
                             `
                             : nothing}
                 </div>
-
-                <wa-button
-                        slot="footer"
-                        variant="danger"
-                        appearance="filled"
-                        size="small"
-                        ?loading=${this.deleting}
-                        @click=${this.handleAnular}
-                >
-                    <wa-icon slot="start" name="circle-xmark"></wa-icon>
-                    Anular
-                </wa-button>
+                ${!this.inspeccion.anulada ?
+                        html`
+                            <wa-button
+                                    slot="footer"
+                                    variant="danger"
+                                    appearance="filled"
+                                    size="small"
+                                    ?loading=${this.deleting}
+                                    @click=${this.handleAnular}
+                            >
+                                <wa-icon slot="start" name="circle-xmark"></wa-icon>
+                                Anular
+                            </wa-button>
+                            `: nothing }
             </wa-card>
         `;
     }

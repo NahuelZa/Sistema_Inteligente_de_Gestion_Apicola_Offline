@@ -3,7 +3,6 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Funciones auxiliares de seguridad y autenticación
     function isAuthenticated() {
       return request.auth != null;
     }
@@ -12,12 +11,19 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-
     function isOwnerForUpdate() {
       return isOwner(resource.data.userId) && isOwner(request.resource.data.userId);
     }
 
+    // Verifica que exista un documento del usuario actual en la colección indicada
+    function belongsToCurrentUser(collectionName, docId) {
+      return docId is string
+        && docId.size() > 0
+        && exists(/databases/$(database)/documents/$(collectionName)/$(docId))
+        && get(/databases/$(database)/documents/$(collectionName)/$(docId)).data.userId == request.auth.uid;
+    }
 
+    // Apiarios: entidad raíz del usuario, sin borrado físico
     match /apiarios/{apiarioId} {
       allow read: if isOwner(resource.data.userId);
       allow create: if isOwner(request.resource.data.userId);
@@ -25,30 +31,37 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-
+    // Colmenas: debe referenciar un Apiario existente del mismo usuario
     match /colmenas/{colmenaId} {
       allow read: if isOwner(resource.data.userId);
-      allow create: if isOwner(request.resource.data.userId);
-      allow update: if isOwnerForUpdate();
+      allow create: if isOwner(request.resource.data.userId)
+        && belongsToCurrentUser('apiarios', request.resource.data.apiarioId);
+      allow update: if isOwnerForUpdate()
+        && belongsToCurrentUser('apiarios', request.resource.data.apiarioId);
       allow delete: if false;
     }
 
-  match /inspecciones/{inspeccionId} {
-         allow read: if isOwner(resource.data.userId);
-         allow create: if isOwner(request.resource.data.userId);
-         allow update: if isOwnerForUpdate()
-           && request.resource.data.diff(resource.data).affectedKeys()
-                .hasOnly(['anulada', 'motivoAnulacion', 'anuladaAt']);
-         allow delete: if false;
-       }
-
-
-    match /historial_traslados/{trasladoId} {
+    // Inspecciones: debe referenciar una Colmena existente del mismo usuario
+    // y mantener inmutables los campos históricos al actualizar
+    match /inspecciones/{inspeccionId} {
       allow read: if isOwner(resource.data.userId);
-      allow create: if isOwner(request.resource.data.userId);
-      allow update, delete: if false;
+      allow create: if isOwner(request.resource.data.userId)
+        && belongsToCurrentUser('colmenas', request.resource.data.colmenaId);
+      allow update: if isOwnerForUpdate()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['anulada', 'motivoAnulacion', 'anuladaAt']);
+      allow delete: if false;
     }
 
+    // Traslados: Colmena, origen y destino deben existir y pertenecer al mismo usuario
+    match /historial_traslados/{trasladoId} {
+      allow read: if isOwner(resource.data.userId);
+      allow create: if isOwner(request.resource.data.userId)
+        && belongsToCurrentUser('colmenas', request.resource.data.colmenaId)
+        && belongsToCurrentUser('apiarios', request.resource.data.origenId)
+        && belongsToCurrentUser('apiarios', request.resource.data.destinoId);
+      allow update, delete: if false;
+    }
 
     match /{document=**} {
       allow read, write: if false;
