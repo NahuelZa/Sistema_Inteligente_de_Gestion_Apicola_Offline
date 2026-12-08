@@ -143,6 +143,7 @@ describe("ApiarioService - Inactivar con colmenas activas (emulator)", () => {
 
         authenticatedDb = testEnv.authenticatedContext(testUserId).firestore();
 
+        vi.stubEnv("VITE_FIREBASE_API_KEY", "integration-test-api-key");
         const { FirestoreService, authService } = await import("../src/services");
 
         for (const service of FirestoreService.getInstances()) {
@@ -158,6 +159,7 @@ describe("ApiarioService - Inactivar con colmenas activas (emulator)", () => {
 
     afterAll(async () => {
         vi.restoreAllMocks();
+        vi.unstubAllEnvs();
         if (testEnv) {
             await testEnv.cleanup();
         }
