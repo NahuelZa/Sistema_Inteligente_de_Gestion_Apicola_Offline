@@ -176,7 +176,7 @@ export class ApiariosListado extends LitElement {
                                 : nothing}
 
                         ${buscando && filtrados.length === 0
-                                ? html`<p class="zi-sin-resultados" data-testid="apiarios-sin-resultados">
+                                ? html`<p class="wa-text-center wa-color-text-quiet zi-empty-msg" data-testid="apiarios-sin-resultados">
                                     No hay apiarios que coincidan con "${this.busqueda}".
                                 </p>`
                                 : html`

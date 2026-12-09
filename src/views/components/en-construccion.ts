@@ -49,13 +49,13 @@ export class EnConstruccion extends LitElement {
     private renderPagina() {
         return html`
       <wa-card class="zi-construccion" data-testid="en-construccion">
-        <div class="zi-construccion__body">
-          <wa-avatar shape="circle" class="zi-construccion__icono" label=${this.titulo}>
+        <div class="wa-stack wa-align-items-center wa-text-center wa-gap-s zi-construccion__body">
+          <wa-avatar shape="circle" class="wa-warning zi-avatar-tone zi-construccion__icono" label=${this.titulo}>
             <wa-icon slot="icon" name=${this.icono}></wa-icon>
           </wa-avatar>
           <wa-badge variant="warning" appearance="accent">En construcción</wa-badge>
-          <h2 class="zi-construccion__titulo">${this.titulo}</h2>
-          <p class="zi-construccion__texto">${this.descripcion}</p>
+          <h2 class="wa-heading-l">${this.titulo}</h2>
+          <p class="wa-body-m wa-color-text-quiet zi-measure-narrow">${this.descripcion}</p>
           ${this.sinVolver
             ? nothing
             : html`

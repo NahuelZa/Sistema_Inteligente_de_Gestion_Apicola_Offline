@@ -7,7 +7,6 @@
   --zi-brand-soft: #FFF3D1;        /* fondos suaves, botones secundarios */
   --zi-on-brand: #18181B;          /* texto sobre amarillo */
 
-
   /* Superficies */
   --zi-bg: #F7F7F4;                /* fondo de la app */
   --zi-surface: #FFFFFF;           /* tarjetas */
@@ -18,34 +17,36 @@
   --zi-text: #18181B;
   --zi-text-soft: #6B6B66;
 
-  /* Estados (los usan los badges: Activa, En revisión, Sin reina...) */
-  --zi-ok: #16A34A;     --zi-ok-soft: #DCFCE7;
-  --zi-warn: #D97706;   --zi-warn-soft: #FEF3C7;
+  /* Estados */
+  --zi-ok: #16A34A;     --zi-ok-soft: #DCFCE7;     --zi-ok-on-soft: #166534;
+  --zi-warn: #D97706;   --zi-warn-soft: #FEF3C7;   --zi-warn-on-soft: #92400E;
   --zi-danger: #DC2626; --zi-danger-soft: #FEE2E2;
-  --zi-info: #2563EB;   --zi-info-soft: #DBEAFE;
+  --zi-info: #2563EB;   --zi-info-soft: #DBEAFE;   --zi-info-on-soft: #1E40AF;
 
-  /* Forma */
-  --zi-radius-s: 8px;
-  --zi-radius-m: 12px;
-  --zi-radius-l: 16px;
   --zi-shadow: 0 1px 2px rgba(20, 20, 20, 0.04), 0 4px 12px rgba(20, 20, 20, 0.06);
 
-  /* Tipografía */
-  --zi-font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
-
   /* ===== Puente: Web Awesome toma nuestros tokens ===== */
-  --wa-font-family-body: var(--zi-font);
-  --wa-font-family-heading: var(--zi-font);
+  --wa-font-family-body: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --wa-font-family-heading: var(--wa-font-family-body);
+
+  --wa-border-radius-m: 12px;
+  --wa-border-radius-l: 16px;
 
   --wa-color-brand: var(--zi-brand);
   --wa-color-brand-fill-loud: var(--zi-brand);
   --wa-color-brand-fill-quiet: var(--zi-brand-soft);
   --wa-color-brand-on-loud: var(--zi-on-brand);
+  --wa-color-brand-on-quiet: var(--zi-warn-on-soft);
   --wa-color-brand-border-loud: var(--zi-brand);
+  --wa-color-success-fill-quiet: var(--zi-ok-soft);
+  --wa-color-success-on-quiet: var(--zi-ok-on-soft);
+  --wa-color-warning-fill-quiet: var(--zi-warn-soft);
+  --wa-color-warning-on-quiet: var(--zi-warn-on-soft);
+  --wa-color-danger-fill-quiet: var(--zi-danger-soft);
   --wa-color-focus: var(--zi-brand);
   --wa-form-control-activated-color: var(--zi-brand);
   --wa-form-control-required-content-color: var(--zi-danger);
-  --wa-form-control-border-radius: var(--zi-radius-m);
+  --wa-form-control-border-radius: var(--wa-border-radius-m);
 
   --wa-color-surface-default: var(--zi-surface);
   --wa-color-surface-lowered: var(--zi-bg);
@@ -62,68 +63,94 @@ body,
   padding: 0;
   width: 100%;
 }
-/* Header & View Switcher */
-.view-header {
-  background-color: var(--wa-color-surface-lowered, #EAEBED);
-  border-bottom: 1px solid var(--wa-color-surface-border, #DFE2E6);
-  padding: var(--wa-space-l) var(--wa-space-l) 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-m);
-  padding-bottom: var(--wa-space-m);
+
+body {
+  background: var(--wa-color-surface-lowered);
 }
-/* View Content */
+
+/* ===== Contenedores de vista ===== */
 formulario-apiario,
 formulario-colmena,
 formulario-inspeccion,
-formulario-traslado,
-apiarios-listado,
-colmenas-listado,
-inspecciones-listado
-{
+formulario-traslado {
   display: block;
   width: 100%;
   max-width: 500px;
   margin: 0 auto;
 }
 
-
-/* ===== Base ===== */
-body {
-  background: var(--zi-bg);
-  color: var(--zi-text);
-  font-family: var(--zi-font);
-  -webkit-font-smoothing: antialiased;
+apiarios-listado,
+colmenas-listado,
+inspecciones-listado,
+inicio-view {
+  display: block;
+  width: 100%;
+  max-width: 960px;
+  margin: 0 auto;
 }
 
-/* Tarjetas: más redondeadas y con sombra suave */
-wa-card {
-  --border-radius: var(--zi-radius-l);
-  --border-color: var(--zi-border);
-  box-shadow: var(--zi-shadow);
+mas-view {
+  display: block;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
 }
 
-/* Botones: la primaria amarilla con texto oscuro, como en el diseño */
-wa-button[variant="brand"]::part(base) {
-  font-weight: 600;
-}
-
-/* Badges tipo "pastilla" */
-wa-badge {
-  --pill-border-radius: 999px;
-}
-/* ===== Cartel "En construcción" ===== */
 en-construccion {
   display: block;
   width: 100%;
 }
 
+/* ===== Ajustes globales sobre componentes Web Awesome ===== */
+wa-card {
+  border-radius: var(--wa-border-radius-l);
+  border-color: var(--wa-color-surface-border);
+  box-shadow: var(--zi-shadow);
+}
+
+wa-button[variant="brand"]::part(button) {
+  font-weight: var(--wa-font-weight-semibold);
+}
+
+/* ===== Utilidades mínimas que complementan a Web Awesome ===== */
+.zi-flex-1 {
+  flex: 1;
+  min-width: 0;
+}
+
+.zi-card-compact {
+  display: block;
+  --spacing: var(--wa-space-m);
+}
+
+.zi-measure-narrow {
+  max-width: 32ch;
+}
+
+.zi-empty-msg {
+  padding: var(--wa-space-xl) 0;
+}
+
+.zi-avatar-tone {
+  flex-shrink: 0;
+  background-color: var(--wa-color-fill-quiet);
+  color: var(--wa-color-on-quiet);
+}
+
+.zi-tone-info {
+  --wa-color-fill-quiet: var(--zi-info-soft);
+  --wa-color-on-quiet: var(--zi-info-on-soft);
+}
+
+/* ===== Header ===== */
+.view-header {
+  background-color: var(--wa-color-surface-lowered);
+  border-bottom: 1px solid var(--wa-color-surface-border);
+  padding: var(--wa-space-m) var(--wa-space-l);
+}
+
+/* ===== Cartel "En construcción" ===== */
 .zi-construccion__body {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: var(--wa-space-s);
   padding: var(--wa-space-xl) var(--wa-space-l);
 }
 
@@ -134,22 +161,11 @@ en-construccion {
   font-size: 2rem;
 }
 
-.zi-construccion__titulo {
-  margin: var(--wa-space-xs) 0 0;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.zi-construccion__texto {
-  margin: 0 0 var(--wa-space-s);
-  max-width: 32ch;
-  color: var(--zi-text-soft);
-}
-
 .zi-construccion-banner {
   border-style: dashed;
 }
-/* ===== Marco de la app ===== */
+
+/* ===== Marco de la app y navegación ===== */
 .zi-shell {
   min-height: 100vh;
   display: flex;
@@ -172,11 +188,10 @@ en-construccion {
   padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }
 
-.zi-shell--sin-nav .zi-shell__content {
-  padding-bottom: var(--wa-space-l);
+.zi-shell__content--login {
+  padding: 0;
 }
 
-/* ===== Navegación: modo celular (barra inferior) ===== */
 app-nav {
   display: contents;
 }
@@ -185,8 +200,8 @@ app-nav {
   position: fixed;
   inset: auto 0 0 0;
   z-index: 50;
-  background: var(--zi-surface);
-  border-top: 1px solid var(--zi-border);
+  background: var(--wa-color-surface-default);
+  border-top: 1px solid var(--wa-color-surface-border);
   padding-bottom: env(safe-area-inset-bottom);
 }
 
@@ -196,13 +211,11 @@ app-nav {
 
 .zi-nav__list {
   display: flex;
-  list-style: none;
-  margin: 0;
-  padding: 0;
 }
 
 .zi-nav__list li {
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
 }
 
 .zi-nav__item {
@@ -212,15 +225,23 @@ app-nav {
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: center;
   gap: 2px;
-  padding: 8px 4px;
+  padding: var(--wa-space-xs) var(--wa-space-2xs);
   font-size: 0.7rem;
-  color: var(--zi-text-soft);
+  line-height: 1.2;
+  text-align: center;
+  color: var(--wa-color-text-quiet);
   cursor: pointer;
+}
+
+.zi-nav__item span {
+  max-width: 100%;
 }
 
 .zi-nav__item wa-icon {
   font-size: 1.3rem;
+  margin: 0;
 }
 
 .zi-nav__item:focus-visible {
@@ -229,15 +250,14 @@ app-nav {
 }
 
 .zi-nav__item[aria-current="page"] {
-  color: var(--zi-text);
-  font-weight: 600;
+  color: var(--wa-color-text-normal);
+  font-weight: var(--wa-font-weight-semibold);
 }
 
 .zi-nav__item[aria-current="page"] wa-icon {
   color: var(--zi-brand-strong);
 }
 
-/* ===== Navegación: modo escritorio (barra lateral oscura) ===== */
 @media (min-width: 900px) {
   .zi-shell {
     flex-direction: row;
@@ -263,8 +283,6 @@ app-nav {
 
   .zi-nav__brand {
     display: flex;
-    align-items: center;
-    gap: var(--wa-space-s);
     margin-bottom: var(--wa-space-l);
     color: #fff;
   }
@@ -273,24 +291,25 @@ app-nav {
     font-size: 2rem;
   }
 
-  .zi-nav__brand small {
+  .zi-nav__tagline {
     display: block;
     color: #A1A1AA;
-    font-size: 0.75rem;
   }
 
   .zi-nav__list {
     flex-direction: column;
-    gap: 4px;
+    gap: var(--wa-space-3xs);
   }
 
   .zi-nav__item {
     flex-direction: row;
+    justify-content: flex-start;
     gap: var(--wa-space-s);
-    padding: 10px 14px;
-    font-size: 0.95rem;
+    padding: var(--wa-space-xs) var(--wa-space-s);
+    font-size: var(--wa-font-size-s);
+    text-align: left;
     color: #D4D4D8;
-    border-radius: var(--zi-radius-m);
+    border-radius: var(--wa-border-radius-m);
   }
 
   .zi-nav__item:hover {
@@ -306,34 +325,11 @@ app-nav {
     color: var(--zi-on-brand);
   }
 }
-/* ===== Formularios (base reutilizable) ===== */
-.zi-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-m);
-}
-
-.zi-form__actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-s);
-  margin-top: var(--wa-space-xs);
-}
-
-.zi-btn-block {
-  width: 100%;
-}
 
 /* ===== Login ===== */
 login-view {
   display: block;
   width: 100%;
-}
-
-/* Quita el padding del shell cuando estamos en login para que la foto llegue a los bordes */
-.zi-shell--sin-nav .zi-shell__content,
-.zi-shell__content--login {
-  padding: 0;
 }
 
 .zi-login {
@@ -345,8 +341,8 @@ login-view {
   flex-direction: column;
   justify-content: space-between;
   background:
-          radial-gradient(circle at 20% 15%, rgba(250, 184, 30, 0.25), transparent 45%),
-          linear-gradient(160deg, #2b1d03 0%, #5c4005 55%, #8a5f06 100%);
+    radial-gradient(circle at 20% 15%, rgba(250, 184, 30, 0.25), transparent 45%),
+    linear-gradient(160deg, #2b1d03 0%, #5c4005 55%, #8a5f06 100%);
 }
 
 .zi-login__imagen {
@@ -364,10 +360,10 @@ login-view {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-          to bottom,
-          rgba(18, 12, 2, 0.42) 0%,
-          rgba(18, 12, 2, 0.62) 55%,
-          rgba(18, 12, 2, 0.85) 100%
+    to bottom,
+    rgba(18, 12, 2, 0.42) 0%,
+    rgba(18, 12, 2, 0.62) 55%,
+    rgba(18, 12, 2, 0.85) 100%
   );
   z-index: -1;
   pointer-events: none;
@@ -379,14 +375,7 @@ login-view {
 }
 
 .zi-login__hero {
-  flex: 0 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--wa-space-2xs);
   padding: var(--wa-space-2xl) var(--wa-space-l) var(--wa-space-m);
-  text-align: center;
   color: #fff;
 }
 
@@ -405,13 +394,11 @@ login-view {
 
 .zi-login__tagline {
   margin: 0;
-  font-size: 1rem;
   color: rgba(255, 255, 255, 0.92);
 }
 
 .zi-login__panel {
   box-sizing: border-box;
-  flex: 0 0 auto;
   display: flex;
   justify-content: center;
   width: 100%;
@@ -421,15 +408,10 @@ login-view {
 .zi-login__card {
   width: 100%;
   max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-m);
 }
 
 .zi-login__titulo {
   margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
   color: #fff;
 }
 
@@ -438,49 +420,22 @@ login-view {
   color: rgba(255, 255, 255, 0.8);
 }
 
-/* Labels y botón secundario legibles sobre el fondo oscuro */
-.zi-login .field-label {
+.zi-login .wa-form-control-label {
   color: rgba(255, 255, 255, 0.92);
-  font-weight: 500;
 }
 
-.zi-login wa-button[variant="neutral"][appearance="outlined"]::part(base) {
+.zi-login wa-button[variant="neutral"][appearance="outlined"]::part(button) {
   background: rgba(255, 255, 255, 0.14);
   border-color: rgba(255, 255, 255, 0.35);
   color: #fff;
   backdrop-filter: blur(6px);
 }
 
-.zi-login wa-button[variant="neutral"][appearance="outlined"]::part(base):hover {
+.zi-login wa-button[variant="neutral"][appearance="outlined"]::part(button):hover {
   background: rgba(255, 255, 255, 0.24);
 }
 
-
-
-@media (min-width: 900px) {
-  .zi-login {
-    flex-direction: column;
-    justify-content: space-between;
-  }
-
-  .zi-login__hero {
-    padding-top: var(--wa-space-2xl);
-  }
-
-  .zi-login__panel {
-    margin-top: 0;
-    border-radius: 0;
-    padding-bottom: var(--wa-space-2xl);
-  }
-}
-
 /* ===== Listados ===== */
-apiarios-listado,
-colmenas-listado,
-inspecciones-listado {
-  max-width: 960px;
-}
-
 listado-toolbar {
   display: block;
   margin-bottom: var(--wa-space-m);
@@ -519,47 +474,11 @@ listado-toolbar {
 }
 
 .zi-apiario-resumen {
-  display: block;
-  --spacing: var(--wa-space-s) var(--wa-space-m);
   margin-bottom: var(--wa-space-m);
 }
 
-.zi-apiario-resumen__inner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--wa-space-s);
-}
-
-.zi-sin-resultados {
-  text-align: center;
-  color: var(--zi-text-soft);
-  padding: var(--wa-space-xl) 0;
-}
-
 .zi-grid {
-  display: grid;
-  gap: var(--wa-space-m);
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 900px) {
-  .zi-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-/* ===== Fila de ítem (apiarios y colmenas) ===== */
-.zi-item-card {
-  display: block;
-  --spacing: var(--wa-space-m);
-}
-
-.zi-item-card__row {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-m);
+  --min-column-size: 24rem;
 }
 
 .zi-item--inactivo {
@@ -567,47 +486,9 @@ listado-toolbar {
 }
 
 .zi-item__thumb {
-  flex-shrink: 0;
   --size: 56px;
-  background-color: var(--zi-brand-soft);
   color: var(--zi-brand-strong);
   font-size: 1.5rem;
-}
-
-.zi-item__info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.zi-item__titulo {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-xs);
-  flex-wrap: wrap;
-}
-
-.zi-item__meta {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-2xs);
-  font-size: 0.8rem;
-  color: var(--zi-text-soft);
-}
-
-.zi-item__meta span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.zi-item__side {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: var(--wa-space-2xs);
 }
 
 .zi-colmena-historial {
@@ -616,17 +497,6 @@ listado-toolbar {
 }
 
 /* ===== Skeleton de carga ===== */
-.zi-skeleton-card {
-  display: block;
-  --spacing: var(--wa-space-m);
-}
-
-.zi-skeleton-card__row {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-m);
-}
-
 .zi-skeleton-avatar {
   flex-shrink: 0;
   width: 56px;
@@ -634,12 +504,7 @@ listado-toolbar {
 }
 
 .zi-skeleton-avatar::part(indicator) {
-  border-radius: var(--zi-radius-m);
-}
-
-.zi-skeleton-card__lines {
-  flex: 1;
-  min-width: 0;
+  border-radius: var(--wa-border-radius-m);
 }
 
 .zi-skeleton-timeline {
@@ -680,67 +545,27 @@ listado-toolbar {
   margin-inline-start: var(--wa-space-2xs);
 }
 
-/* Si una tarjeta expande el historial, no estira a la de al lado */
-.zi-grid {
-  align-items: start;
-}
-
-/* ===== Formularios: tarjeta y secciones ===== */
-.zi-form-card {
-  display: block;
-  --spacing: var(--wa-space-l);
-}
-
-.zi-form__section {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.zi-form__check-label {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--wa-space-2xs);
-  font-weight: 500;
-  font-size: 1.05rem;
-}
-
-.field-label {
-  font-weight: 600;
-  font-size: 0.875rem;
-}
-
-/* ===== Inspección: colmena elegida y botones grandes ===== */
-.zi-chip-colmena {
-  align-self: flex-start;
-}
-
+/* ===== Inspección: botones grandes ===== */
 .zi-tiles {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--wa-space-s);
+  --min-column-size: 10rem;
 }
 
 .zi-tile {
   all: unset;
   box-sizing: border-box;
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--wa-space-2xs);
   min-height: 104px;
   padding: var(--wa-space-s);
-  border-radius: var(--zi-radius-l);
-  text-align: center;
-  font-weight: 600;
-  font-size: 0.9rem;
+  background-color: var(--wa-color-fill-quiet);
+  color: var(--wa-color-on-quiet);
+  font-weight: var(--wa-font-weight-semibold);
+  font-size: var(--wa-font-size-s);
   cursor: pointer;
 }
 
 .zi-tile wa-icon {
   font-size: 2rem;
+  margin: 0;
 }
 
 .zi-tile:focus-visible {
@@ -748,53 +573,15 @@ listado-toolbar {
   outline-offset: 2px;
 }
 
-.zi-tile--brand { background: var(--zi-brand-soft); color: #92400E; }
-.zi-tile--ok    { background: var(--zi-ok-soft);    color: #166534; }
-.zi-tile--info  { background: var(--zi-info-soft);  color: #1E40AF; }
-.zi-tile--warn  { background: var(--zi-warn-soft);  color: #92400E; }
-
 .zi-tile__soon {
   position: absolute;
   top: 8px;
   right: 8px;
 }
+
 /* ===== Inicio ===== */
-inicio-view {
-  display: block;
-  width: 100%;
-  max-width: 960px;
-  margin: 0 auto;
-}
-
-.zi-inicio {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-l);
-}
-
-.zi-inicio__titulo {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.zi-inicio__fecha {
-  margin: 2px 0 0;
-  color: var(--zi-text-soft);
-  text-transform: capitalize;
-}
-
-.zi-inicio__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wa-space-s);
-}
-
-/* Tarjetas de contadores */
 .zi-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--wa-space-m);
+  --min-column-size: 10rem;
 }
 
 @media (min-width: 900px) {
@@ -806,13 +593,9 @@ inicio-view {
 .zi-stat {
   all: unset;
   box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
   padding: var(--wa-space-m);
-  background: var(--zi-surface);
-  border: 1px solid var(--zi-border);
-  border-radius: var(--zi-radius-l);
+  background: var(--wa-color-surface-default);
+  border: 1px solid var(--wa-color-surface-border);
   box-shadow: var(--zi-shadow);
   cursor: pointer;
 }
@@ -828,112 +611,23 @@ inicio-view {
   font-size: 1.25rem;
 }
 
-.zi-stat__icono--brand { background-color: var(--zi-brand-soft); color: #92400E; }
-.zi-stat__icono--ok    { background-color: var(--zi-ok-soft);    color: #166534; }
-.zi-stat__icono--info  { background-color: var(--zi-info-soft);  color: #1E40AF; }
-.zi-stat__icono--warn  { background-color: var(--zi-warn-soft);  color: #92400E; }
-
-.zi-stat__valor {
-  font-size: 1.75rem;
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.zi-stat__etiqueta {
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.zi-stat__detalle {
-  font-size: 0.75rem;
-  color: var(--zi-text-soft);
-}
-
-/* Panel de últimas actividades */
-.zi-panel {
-  display: block;
-  --spacing: var(--wa-space-m);
-}
-
-.zi-panel__titulo {
-  margin: 0;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.zi-actividades {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .zi-actividad {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-m);
   padding: var(--wa-space-s) 0;
 }
 
 .zi-actividad__icono {
-  flex-shrink: 0;
   --size: 40px;
   font-size: 1.1rem;
 }
 
-.zi-actividad__icono--inspeccion { background-color: var(--zi-brand-soft); color: #92400E; }
-.zi-actividad__icono--traslado   { background-color: var(--zi-info-soft);  color: #1E40AF; }
-
-.zi-actividad__info {
-  flex: 1;
-  min-width: 0;
-}
-
-.zi-actividad__titulo {
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.zi-actividad__detalle {
-  font-size: 0.8rem;
-  color: var(--zi-text-soft);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 /* ===== Menú "Más" ===== */
-mas-view {
-  display: block;
-  width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-}
-
-.zi-mas__intro {
-  margin: 0 0 var(--wa-space-m);
-  color: var(--zi-text-soft);
-}
-
-.zi-mas__lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-s);
-}
-
 .zi-mas__item {
   all: unset;
   box-sizing: border-box;
   width: 100%;
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-m);
   padding: var(--wa-space-s) var(--wa-space-m);
-  background: var(--zi-surface);
-  border: 1px solid var(--zi-border);
-  border-radius: var(--zi-radius-l);
+  background: var(--wa-color-surface-default);
+  border: 1px solid var(--wa-color-surface-border);
   box-shadow: var(--zi-shadow);
   cursor: pointer;
 }
@@ -944,32 +638,38 @@ mas-view {
 }
 
 .zi-mas__icono {
-  flex-shrink: 0;
   --size: 44px;
-  background-color: var(--zi-brand-soft);
-  color: #92400E;
   font-size: 1.25rem;
 }
 
-.zi-mas__info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.zi-mas__info small {
-  color: var(--zi-text-soft);
-  font-size: 0.8rem;
-}
-
 .zi-mas__flecha {
-  color: var(--zi-text-soft);
+  margin: 0;
 }
 
 @media (max-width: 520px) {
   .zi-mas__item wa-badge {
     display: none;
   }
+}
+
+/* ===== Botón e instrucciones de instalación PWA ===== */
+pwa-install-button {
+  display: inline-flex;
+  align-items: center;
+}
+
+pwa-install-button[hidden] {
+  display: none;
+}
+
+.zi-pwa-ios-steps p {
+  margin: 0 0 var(--wa-space-s);
+}
+
+.zi-pwa-ios-steps ol {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--wa-space-xs);
 }

@@ -41,14 +41,14 @@ export class AppNav extends LitElement {
     override render() {
         return html`
       <nav class="zi-nav" aria-label="Navegación principal" data-testid="app-nav">
-        <div class="zi-nav__brand">
+        <div class="zi-nav__brand wa-cluster wa-gap-s">
           <span class="zi-nav__brand-logo">🐝</span>
           <div>
             <strong>Ziumeñ</strong>
-            <small>Tu apiario, siempre en control</small>
+            <small class="wa-caption-xs zi-nav__tagline">Tu apiario, siempre en control</small>
           </div>
         </div>
-        <ul class="zi-nav__list">
+        <ul class="wa-list-plain zi-nav__list">
           ${NAV_ITEMS.map((item) => {
             const activo = item.matches(this.path);
             return html`
@@ -61,7 +61,7 @@ export class AppNav extends LitElement {
                   @click=${() => this.ir(item.route)}
                 >
                   <wa-icon name=${item.icon}></wa-icon>
-                  <span>${item.label}</span>
+                  <span class="wa-text-truncate">${item.label}</span>
                 </button>
               </li>
             `;

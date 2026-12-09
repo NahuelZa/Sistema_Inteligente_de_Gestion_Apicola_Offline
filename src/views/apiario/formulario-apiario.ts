@@ -78,10 +78,10 @@ export class FormularioApiario extends LitElement {
 
   override render() {
     return html`
-      <form id="form-nuevo-apiario" data-testid="form-nuevo-apiario" class="zi-form" @submit=${this.handleSubmit}>
-        <wa-card class="zi-form-card">
-          <h2 slot="header" class="zi-form__section">Datos del apiario</h2>
-          <div class="zi-form">
+      <form id="form-nuevo-apiario" data-testid="form-nuevo-apiario" class="wa-stack" @submit=${this.handleSubmit}>
+        <wa-card>
+          <h2 slot="header" class="wa-heading-s">Datos del apiario</h2>
+          <div class="wa-stack">
             <div class="form-group">
               <wa-input
                 id="apiario-nombre"
@@ -92,7 +92,7 @@ export class FormularioApiario extends LitElement {
                 with-clear
                 size="medium"
               >
-                <span slot="label" class="field-label">
+                <span slot="label" class="wa-form-control-label">
                   Nombre del apiario
                 </span>
               </wa-input>
@@ -129,14 +129,13 @@ export class FormularioApiario extends LitElement {
               ${this.feedback.render()}
             </div>
 
-            <div class="zi-form__actions">
+            <div class="wa-stack wa-gap-s">
               <wa-button
                 id="apiario-submit-btn"
                 data-testid="apiario-submit-btn"
                 type="submit"
                 variant="brand"
                 appearance="accent"
-                class="zi-btn-block"
                 ?loading=${this.loading}
               >
                 <wa-icon slot="start" name="circle-plus"></wa-icon>
@@ -149,7 +148,6 @@ export class FormularioApiario extends LitElement {
                 variant="neutral"
                 appearance="outlined"
                 @click=${() => this.navigateToListado()}
-                class="zi-btn-block"
               >
                 Volver
               </wa-button>

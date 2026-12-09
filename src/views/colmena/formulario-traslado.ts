@@ -159,14 +159,14 @@ export class FormularioTraslado extends LitElement {
     const apiariosDestino = this.apiarios.filter((a) => !origenApiarioIds.includes(a.id));
 
     return html`
-      <div class="wa-stack" style="gap: var(--wa-space-l);">
-        <form id="form-traslado" data-testid="form-traslado" class="zi-form" @submit=${this.handleSubmit}>
-          <wa-card class="zi-form-card">
-            <h2 slot="header" class="zi-form__section">Datos del traslado</h2>
-            <div class="zi-form">
+      <div class="wa-stack wa-gap-l">
+        <form id="form-traslado" data-testid="form-traslado" class="wa-stack" @submit=${this.handleSubmit}>
+          <wa-card>
+            <h2 slot="header" class="wa-heading-s">Datos del traslado</h2>
+            <div class="wa-stack">
               <div class="form-group">
                 <wa-select id="traslado-colmena" data-testid="traslado-colmena" name="colmenaId" placeholder="Seleccioná una o más colmenas" required with-clear size="medium" multiple .value=${this.selectedColmenas} @change=${this.handleColmenaChange}>
-                  <span slot="label" class="field-label">Colmenas</span>
+                  <span slot="label" class="wa-form-control-label">Colmenas</span>
                   ${this.colmenas.map(
                     (c) => html`<wa-option value=${c.id} ?selected=${this.selectedColmenas.includes(c.id)}>${c.numeroColmena} — ${this.getApiarioNombre(c.apiarioId)}</wa-option>`
                   )}
@@ -175,7 +175,7 @@ export class FormularioTraslado extends LitElement {
 
               <div class="form-group">
                 <wa-select id="traslado-destino" data-testid="traslado-destino" name="apiarioDestinoId" placeholder="Seleccioná el apiario de destino" required with-clear size="medium">
-                  <span slot="label" class="field-label">Apiario de destino</span>
+                  <span slot="label" class="wa-form-control-label">Apiario de destino</span>
                   ${apiariosDestino.map(
                     (a) => html`<wa-option value=${a.id}>${a.nombre}</wa-option>`
                   )}
@@ -188,7 +188,7 @@ export class FormularioTraslado extends LitElement {
 
               <div class="form-group">
                 <wa-select id="traslado-motivo" data-testid="traslado-motivo" name="motivo" placeholder="Seleccioná el motivo" required with-clear size="medium">
-                  <span slot="label" class="field-label">Motivo del traslado</span>
+                  <span slot="label" class="wa-form-control-label">Motivo del traslado</span>
                   ${this.motivosTraslado.map(
                     (m) => html`<wa-option value=${m.value}>${m.label}</wa-option>`
                   )}
@@ -203,8 +203,8 @@ export class FormularioTraslado extends LitElement {
                 ${this.feedback.render()}
               </div>
 
-              <div class="zi-form__actions">
-                <wa-button id="traslado-submit-btn" data-testid="traslado-submit-btn" type="submit" variant="brand" appearance="accent" class="zi-btn-block" ?loading=${this.loading}>
+              <div class="wa-stack wa-gap-s">
+                <wa-button id="traslado-submit-btn" data-testid="traslado-submit-btn" type="submit" variant="brand" appearance="accent" ?loading=${this.loading}>
                   <wa-icon slot="start" name="truck"></wa-icon>
                   Registrar traslado
                 </wa-button>
@@ -215,7 +215,6 @@ export class FormularioTraslado extends LitElement {
                   variant="neutral"
                   appearance="outlined"
                   @click=${() => this.navigateToListado()}
-                  class="zi-btn-block"
                 >
                   Volver
                 </wa-button>

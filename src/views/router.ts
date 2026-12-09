@@ -12,6 +12,7 @@ import "./colmena/formulario-traslado";
 import "./inspeccion/formulario-inspeccion";
 import "./login/login-view";
 import "./components/sync-indicator";
+import "./components/pwa-install-button";
 import "./components/en-construccion.ts";
 import "./components/app-nav";
 import "./components/app-toast";
@@ -253,7 +254,7 @@ export class AppRouter extends LitElement {
         const conNav = this.listo && this.currentView !== VIEWS.LOGIN;
 
         return html`
-            <div class="zi-shell ${conNav ? "" : "zi-shell--sin-nav"}">
+            <div class="zi-shell">
                 ${conNav ? this.renderChrome() : nothing}
 
                 <div class="zi-shell__main">
@@ -274,9 +275,9 @@ export class AppRouter extends LitElement {
 
     private renderHeader() {
         return html`
-        <header class="wa-stack view-header">
-            <div class="wa-cluster wa-align-items-center wa-justify-content-between view-header__bar">
-                <h1 class="wa-cluster wa-heading-xl wa-font-weight-bold view-header__title" id="${this.currentView}-view-title">
+        <header class="view-header">
+            <div class="wa-split wa-gap-s">
+                <h1 class="wa-cluster wa-gap-xs wa-heading-xl" id="${this.currentView}-view-title">
                     <span aria-hidden="true">🐝</span>
                     <span>${this.getViewTitle()}</span>
                 </h1>
@@ -288,9 +289,9 @@ export class AppRouter extends LitElement {
 
     private loggedInOnly() {
         return html`
-            <div id="header-sync-container"
-                 style="margin-left: auto; display: flex; align-items: center; gap: var(--wa-space-s);">
+            <div id="header-sync-container" class="wa-cluster wa-gap-s">
                 <sync-indicator></sync-indicator>
+                <pwa-install-button></pwa-install-button>
                 <wa-button
                         data-testid="logout-btn"
                         variant="neutral"

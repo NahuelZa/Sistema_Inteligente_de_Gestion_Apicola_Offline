@@ -19,29 +19,29 @@ export class MasView extends LitElement {
 
     override render() {
         return html`
-      <section class="zi-mas" data-testid="mas-view">
-        <p class="zi-mas__intro">
+      <section class="wa-stack wa-gap-m" data-testid="mas-view">
+        <p class="wa-body-m wa-color-text-quiet">
           Estas funciones están en desarrollo y se irán sumando a Ziumeñ.
         </p>
-        <ul class="zi-mas__lista">
+        <ul class="wa-list-plain wa-stack wa-gap-s">
           ${SECCIONES_PROXIMAMENTE.map(
             (s) => html`
               <li>
                 <button
                   type="button"
-                  class="zi-mas__item"
+                  class="wa-cluster wa-flex-nowrap wa-gap-m wa-border-radius-l zi-mas__item"
                   data-testid="mas-${s.id}"
                   @click=${() => this.ir(s.ruta)}
                 >
-                  <wa-avatar shape="rounded" class="zi-mas__icono" label=${s.titulo}>
+                  <wa-avatar shape="rounded" class="wa-brand zi-avatar-tone zi-mas__icono" label=${s.titulo}>
                     <wa-icon slot="icon" name=${s.icono}></wa-icon>
                   </wa-avatar>
-                  <span class="zi-mas__info">
+                  <span class="wa-stack wa-gap-3xs zi-flex-1">
                     <strong>${s.titulo}</strong>
-                    <small>${s.descripcion}</small>
+                    <small class="wa-caption-s">${s.descripcion}</small>
                   </span>
                   <wa-badge variant="warning" appearance="outlined" size="small">Próximamente</wa-badge>
-                  <wa-icon class="zi-mas__flecha" name="chevron-right"></wa-icon>
+                  <wa-icon class="wa-color-text-quiet zi-mas__flecha" name="chevron-right"></wa-icon>
                 </button>
               </li>
             `

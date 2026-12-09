@@ -231,18 +231,18 @@ export class ColmenasListado extends LitElement {
 
             ${apiario
               ? html`
-                <wa-card class="zi-apiario-resumen" data-testid="apiario-contexto">
-                  <div class="zi-apiario-resumen__inner">
-                    <div class="zi-item__info">
-                      <div class="zi-item__titulo">
+                <wa-card class="zi-card-compact zi-apiario-resumen" data-testid="apiario-contexto">
+                  <div class="wa-split wa-gap-s">
+                    <div class="wa-stack wa-gap-3xs zi-flex-1">
+                      <div class="wa-cluster wa-gap-xs">
                         <strong>${apiario.nombre}</strong>
                         ${!apiario.esActivo()
                           ? html`<wa-badge variant="danger" appearance="accent" size="small">Inactivo</wa-badge>`
                           : nothing}
                       </div>
-                      <div class="zi-item__meta">
+                      <div class="wa-cluster wa-flex-nowrap wa-gap-2xs wa-caption-s">
                         <wa-icon name="location-dot"></wa-icon>
-                        <span>${apiario.ubicacion || "Sin ubicación"}</span>
+                        <span class="wa-text-truncate">${apiario.ubicacion || "Sin ubicación"}</span>
                       </div>
                     </div>
                     <wa-button
@@ -286,10 +286,10 @@ export class ColmenasListado extends LitElement {
                 </wa-radio-group>
 
                 ${filtrados.length === 0
-                  ? html`<p class="zi-sin-resultados" data-testid="colmenas-sin-resultados">
+                  ? html`<p class="wa-text-center wa-color-text-quiet zi-empty-msg" data-testid="colmenas-sin-resultados">
                            ${this.mensajeSinResultados(itemsEnAlcance.length)}
                          </p>`
-                  : html`<div class="zi-grid">${filtrados.map(this.renderItem)}</div>`}`}
+                  : html`<div class="wa-grid wa-align-items-start zi-grid">${filtrados.map(this.renderItem)}</div>`}`}
           `;
         },
       })}

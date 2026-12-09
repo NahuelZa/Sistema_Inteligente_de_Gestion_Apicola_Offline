@@ -182,7 +182,7 @@ export class FormularioInspeccion extends LitElement {
     const sel = this.colmenaSeleccionada;
 
     return html`
-    <form id="form-nueva-inspeccion" data-testid="form-nueva-inspeccion" class="zi-form" @submit=${this.handleSubmit}>
+    <form id="form-nueva-inspeccion" data-testid="form-nueva-inspeccion" class="wa-stack" @submit=${this.handleSubmit}>
 
       ${sel
         ? html`
@@ -191,7 +191,7 @@ export class FormularioInspeccion extends LitElement {
               appearance="filled-outlined"
               size="m"
               with-remove
-              class="zi-chip-colmena"
+              class="wa-align-self-start"
               data-testid="inspeccion-colmena-activa"
               @wa-remove=${this.limpiarColmena}
             >
@@ -200,24 +200,24 @@ export class FormularioInspeccion extends LitElement {
             </wa-tag>`
         : nothing}
 
-      <div class="zi-tiles">
-        <button type="button" class="zi-tile zi-tile--brand" data-testid="tile-salud" @click=${this.irASalud}>
+      <div class="wa-grid wa-gap-s zi-tiles">
+        <button type="button" class="wa-stack wa-align-items-center wa-justify-content-center wa-gap-2xs wa-text-center wa-border-radius-l zi-tile wa-brand" data-testid="tile-salud" @click=${this.irASalud}>
           <wa-icon name="heart-pulse"></wa-icon>
           <span>Salud de la colmena</span>
         </button>
-        <button type="button" class="zi-tile zi-tile--ok" data-testid="tile-voz"
+        <button type="button" class="wa-stack wa-align-items-center wa-justify-content-center wa-gap-2xs wa-text-center wa-border-radius-l zi-tile wa-success" data-testid="tile-voz"
                 @click=${() => this.mostrarProximamente("Nota de voz", "microphone")}>
           <wa-badge class="zi-tile__soon" variant="neutral" appearance="filled" pill size="s">Próximamente</wa-badge>
           <wa-icon name="microphone"></wa-icon>
           <span>Agregar nota de voz</span>
         </button>
-        <button type="button" class="zi-tile zi-tile--info" data-testid="tile-foto"
+        <button type="button" class="wa-stack wa-align-items-center wa-justify-content-center wa-gap-2xs wa-text-center wa-border-radius-l zi-tile zi-tone-info" data-testid="tile-foto"
                 @click=${() => this.mostrarProximamente("Fotos de la inspección", "camera")}>
           <wa-badge class="zi-tile__soon" variant="neutral" appearance="filled" pill size="s">Próximamente</wa-badge>
           <wa-icon name="camera"></wa-icon>
           <span>Agregar foto</span>
         </button>
-        <button type="button" class="zi-tile zi-tile--warn" data-testid="tile-mover" @click=${this.moverColmena}>
+        <button type="button" class="wa-stack wa-align-items-center wa-justify-content-center wa-gap-2xs wa-text-center wa-border-radius-l zi-tile wa-warning" data-testid="tile-mover" @click=${this.moverColmena}>
           <wa-icon name="truck"></wa-icon>
           <span>Mover colmena</span>
         </button>
@@ -227,9 +227,9 @@ export class FormularioInspeccion extends LitElement {
         ? html`<en-construccion banner titulo=${this.proximamente.titulo} icono=${this.proximamente.icono}></en-construccion>`
         : nothing}
 
-      <wa-card class="zi-form-card">
-        <h2 slot="header" class="zi-form__section">Datos de la inspección</h2>
-        <div class="zi-form">
+      <wa-card>
+        <h2 slot="header" class="wa-heading-s">Datos de la inspección</h2>
+        <div class="wa-stack">
           <div class="form-group">
             <wa-select
               id="inspeccion-colmena"
@@ -241,7 +241,7 @@ export class FormularioInspeccion extends LitElement {
               size="medium"
               @change=${this.handleColmenaChange}
             >
-              <span slot="label" class="field-label">Colmena a inspeccionar</span>
+              <span slot="label" class="wa-form-control-label">Colmena a inspeccionar</span>
               ${this.colmenas.map(
           (c) => html`<wa-option value=${c.id}>
                   ${c.numeroColmena} (${this.getApiarioName(c.apiarioId)})
@@ -273,7 +273,7 @@ export class FormularioInspeccion extends LitElement {
               size="m"
               required
             >
-              <span slot="label" class="field-label">Nivel de Población</span>
+              <span slot="label" class="wa-form-control-label">Nivel de Población</span>
               <wa-radio appearance="button" value="baja">Baja</wa-radio>
               <wa-radio appearance="button" value="media">Media (Normal)</wa-radio>
               <wa-radio appearance="button" value="alta">Alta (Fuerte)</wa-radio>
@@ -281,14 +281,14 @@ export class FormularioInspeccion extends LitElement {
           </div>
 
           <wa-checkbox-group size="l">
-            <span slot="label" class="field-label">Observaciones de cría</span>
+            <span slot="label" class="wa-form-control-label">Observaciones de cría</span>
             <wa-checkbox id="inspeccion-reina" data-testid="inspeccion-reina" name="reinaVista">
-              <span class="zi-form__check-label">
+              <span class="wa-cluster wa-gap-2xs wa-font-weight-semibold">
                 <wa-icon name="crown"></wa-icon> Reina vista
               </span>
             </wa-checkbox>
             <wa-checkbox id="inspeccion-postura" data-testid="inspeccion-postura" name="tienePostura">
-              <span class="zi-form__check-label">
+              <span class="wa-cluster wa-gap-2xs wa-font-weight-semibold">
                 <wa-icon name="egg"></wa-icon> Tiene postura / Cría presente
               </span>
             </wa-checkbox>
@@ -296,9 +296,9 @@ export class FormularioInspeccion extends LitElement {
         </div>
       </wa-card>
 
-      <wa-card class="zi-form-card" id="inspeccion-seccion-salud">
-        <h2 slot="header" class="zi-form__section">Salud y observaciones</h2>
-        <div class="zi-form">
+      <wa-card id="inspeccion-seccion-salud">
+        <h2 slot="header" class="wa-heading-s">Salud y observaciones</h2>
+        <div class="wa-stack">
           <div class="form-group">
             <wa-radio-group
               id="inspeccion-sanidad"
@@ -309,7 +309,7 @@ export class FormularioInspeccion extends LitElement {
               size="m"
               required
             >
-              <span slot="label" class="field-label">Estado Sanitario General</span>
+              <span slot="label" class="wa-form-control-label">Estado Sanitario General</span>
               <wa-radio appearance="button" value="bueno">Bueno</wa-radio>
               <wa-radio appearance="button" value="alerta">Alerta</wa-radio>
               <wa-radio appearance="button" value="enferma">Enferma</wa-radio>
@@ -326,7 +326,7 @@ export class FormularioInspeccion extends LitElement {
               size="medium"
               ?disabled=${this.noEvaluado}
             >
-              <span slot="label" class="field-label">Enfermedades o plagas (opcional)</span>
+              <span slot="label" class="wa-form-control-label">Enfermedades o plagas (opcional)</span>
             </wa-input>
             <wa-checkbox
               id="inspeccion-no-evaluado"
@@ -358,7 +358,7 @@ export class FormularioInspeccion extends LitElement {
         ${this.feedback.render()}
       </div>
 
-      <div class="zi-form__actions">
+      <div class="wa-stack wa-gap-s">
         <wa-button
           id="inspeccion-submit-btn"
           data-testid="inspeccion-submit-btn"
@@ -366,7 +366,6 @@ export class FormularioInspeccion extends LitElement {
           variant="brand"
           appearance="accent"
           size="large"
-          class="zi-btn-block"
           ?loading=${this.loading}
         >
           <wa-icon slot="start" name="circle-check"></wa-icon>
@@ -378,7 +377,6 @@ export class FormularioInspeccion extends LitElement {
           type="button"
           variant="neutral"
           appearance="outlined"
-          class="zi-btn-block"
           @click=${() => this.navigateToListado()}
         >
           Volver

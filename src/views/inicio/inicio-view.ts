@@ -159,17 +159,17 @@ export class InicioView extends LitElement {
     // ---------- Render ----------
 
     private renderStat(
-        id: string, icono: string, tono: string, valor: number,
+        id: string, icono: string, tonoClass: string, valor: number,
         etiqueta: string, detalle: string, ruta: string
     ) {
         return html`
-            <button type="button" class="zi-stat" data-testid="stat-${id}" @click=${() => this.ir(ruta)}>
-                <wa-avatar shape="rounded" class="zi-stat__icono zi-stat__icono--${tono}" label=${etiqueta}>
+            <button type="button" class="wa-stack wa-gap-3xs wa-border-radius-l zi-stat" data-testid="stat-${id}" @click=${() => this.ir(ruta)}>
+                <wa-avatar shape="rounded" class="${tonoClass} zi-avatar-tone zi-stat__icono" label=${etiqueta}>
                     <wa-icon slot="icon" name=${icono}></wa-icon>
                 </wa-avatar>
-                <wa-number-ticker class="zi-stat__valor" .value=${valor} duration="600" eager></wa-number-ticker>
-                <span class="zi-stat__etiqueta">${etiqueta}</span>
-                <span class="zi-stat__detalle">${detalle}</span>
+                <wa-number-ticker class="wa-heading-2xl" .value=${valor} duration="600" eager></wa-number-ticker>
+                <span class="wa-body-s wa-font-weight-semibold">${etiqueta}</span>
+                <span class="wa-caption-xs">${detalle}</span>
             </button>
         `;
     }
@@ -177,17 +177,17 @@ export class InicioView extends LitElement {
     private renderActividad(a: Actividad) {
         const estado = a.estado ? ESTADOS[a.estado] : null;
         return html`
-            <li class="zi-actividad" data-testid="actividad-${a.tipo}">
+            <li class="wa-cluster wa-flex-nowrap wa-gap-m zi-actividad" data-testid="actividad-${a.tipo}">
                 <wa-avatar
                     shape="circle"
-                    class="zi-actividad__icono zi-actividad__icono--${a.tipo}"
+                    class="${a.tipo === "inspeccion" ? "wa-brand" : "zi-tone-info"} zi-avatar-tone zi-actividad__icono"
                     label=${a.tipo === "inspeccion" ? "Inspección" : "Traslado"}
                 >
                     <wa-icon slot="icon" name=${a.tipo === "inspeccion" ? "clipboard-check" : "truck"}></wa-icon>
                 </wa-avatar>
-                <div class="zi-actividad__info">
-                    <div class="zi-actividad__titulo">${a.titulo}</div>
-                    <div class="zi-actividad__detalle">${a.detalle}</div>
+                <div class="wa-stack wa-gap-3xs zi-flex-1">
+                    <div class="wa-body-s wa-font-weight-semibold">${a.titulo}</div>
+                    <div class="wa-caption-s wa-text-truncate">${a.detalle}</div>
                 </div>
                 ${estado
             ? html`<wa-badge variant=${estado.variant} appearance="accent" size="small">${estado.label}</wa-badge>`
@@ -214,10 +214,10 @@ export class InicioView extends LitElement {
         const actividades = this.actividades();
 
         return html`
-            <section class="zi-inicio" data-testid="inicio-view">
-                <div>
-                    <h2 class="zi-inicio__titulo" data-testid="inicio-saludo">Bienvenido, ${this.nombreUsuario}</h2>
-                    <p class="zi-inicio__fecha">
+            <section class="wa-stack wa-gap-l" data-testid="inicio-view">
+                <div class="wa-stack wa-gap-3xs">
+                    <h2 class="wa-heading-xl" data-testid="inicio-saludo">Bienvenido, ${this.nombreUsuario}</h2>
+                    <p class="wa-caption-m wa-text-capitalize">
                         <wa-format-date
                             lang="es-AR"
                             weekday="long"
@@ -228,18 +228,18 @@ export class InicioView extends LitElement {
                     </p>
                 </div>
 
-                <div class="zi-stats">
-                    ${this.renderStat("apiarios", "cubes-stacked", "brand", this.apiariosActivos.length,
+                <div class="wa-grid zi-stats">
+                    ${this.renderStat("apiarios", "cubes-stacked", "wa-brand", this.apiariosActivos.length,
             "Apiarios", "activos", ROUTES.LISTADO_APIARIOS)}
-                    ${this.renderStat("colmenas", "cube", "ok", this.colmenasActivas.length,
+                    ${this.renderStat("colmenas", "cube", "wa-success", this.colmenasActivas.length,
             "Colmenas", "activas", ROUTES.LISTADO_COLMENAS)}
-                    ${this.renderStat("inspecciones", "clipboard-check", "info", this.inspeccionesRecientes(),
+                    ${this.renderStat("inspecciones", "clipboard-check", "zi-tone-info", this.inspeccionesRecientes(),
             "Inspecciones", "últimos 30 días", ROUTES.LISTADO_INSPECCIONES)}
-                    ${this.renderStat("alertas", "triangle-exclamation", "warn", this.colmenasEnAlerta(),
+                    ${this.renderStat("alertas", "triangle-exclamation", "wa-warning", this.colmenasEnAlerta(),
             "En alerta", "última inspección no buena", ROUTES.LISTADO_COLMENAS)}
                 </div>
 
-                <div class="zi-inicio__acciones">
+                <div class="wa-cluster wa-gap-s">
                     <wa-button data-testid="inicio-nueva-inspeccion" variant="brand" appearance="accent" size="large"
                                @click=${() => this.ir(ROUTES.INSPECCION)}>
                         <wa-icon slot="start" name="clipboard-check"></wa-icon>
@@ -257,13 +257,13 @@ export class InicioView extends LitElement {
                     </wa-button>
                 </div>
 
-                <wa-card class="zi-panel">
-                    <h3 slot="header" class="zi-panel__titulo">Últimas actividades</h3>
+                <wa-card class="zi-card-compact">
+                    <h3 slot="header" class="wa-heading-s">Últimas actividades</h3>
                     ${actividades.length === 0
-            ? html`<p class="zi-sin-resultados" data-testid="inicio-sin-actividad">
+            ? html`<p class="wa-text-center wa-color-text-quiet zi-empty-msg" data-testid="inicio-sin-actividad">
                                 Todavía no hay actividad. Registrá tu primera inspección.
                             </p>`
-            : html`<ul class="zi-actividades">
+            : html`<ul class="wa-list-plain">
                 ${actividades.map((a, index) => html`
                     ${index > 0 ? html`<li aria-hidden="true"><wa-divider style="--spacing: 0;"></wa-divider></li>` : nothing}
                     ${this.renderActividad(a)}

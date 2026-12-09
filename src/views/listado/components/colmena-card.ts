@@ -56,17 +56,17 @@ export class ColmenaCard extends LitElement {
 
         return html`
             <wa-card
-                    class="zi-item-card ${inactiva ? "zi-item--inactivo" : ""}"
+                    class="zi-card-compact ${inactiva ? "zi-item--inactivo" : ""}"
                     id="card-colmena-${c.id}"
                     data-testid="card-colmena"
             >
-                <div class="zi-item-card__row">
-                    <wa-avatar shape="rounded" class="zi-item__thumb" label="Colmena">
+                <div class="wa-cluster wa-flex-nowrap wa-gap-m">
+                    <wa-avatar shape="rounded" class="wa-brand zi-avatar-tone zi-item__thumb" label="Colmena">
                         <wa-icon slot="icon" name="cube"></wa-icon>
                     </wa-avatar>
 
-                    <div class="zi-item__info">
-                        <div class="zi-item__titulo">
+                    <div class="wa-stack wa-gap-3xs zi-flex-1">
+                        <div class="wa-cluster wa-gap-xs">
                             <strong>${c.numeroColmena}</strong>
                             <wa-badge
                                     variant=${inactiva ? "danger" : "success"}
@@ -74,13 +74,13 @@ export class ColmenaCard extends LitElement {
                                     size="small"
                             >${inactiva ? "Inactiva" : "Activa"}</wa-badge>
                         </div>
-                        <div class="zi-item__meta">
+                        <div class="wa-cluster wa-flex-nowrap wa-gap-2xs wa-caption-s">
                             <wa-icon name="location-dot"></wa-icon>
-                            <span>${this.getApiarioNombre()}</span>
+                            <span class="wa-text-truncate">${this.getApiarioNombre()}</span>
                         </div>
-                        <div class="zi-item__meta">
+                        <div class="wa-cluster wa-flex-nowrap wa-gap-2xs wa-caption-s">
                             <wa-icon name="calendar-check"></wa-icon>
-                            <span>
+                            <span class="wa-text-truncate">
                                 Alta: ${c.fechaAlta
                                     ? html`<wa-format-date date=${toLocalIsoDateTime(c.fechaAlta)} lang="es-AR" year="numeric" month="short" day="numeric"></wa-format-date>`
                                     : "Sin fecha"}
@@ -88,14 +88,14 @@ export class ColmenaCard extends LitElement {
                         </div>
                         ${c.notas
                                 ? html`
-                                    <div class="zi-item__meta">
+                                    <div class="wa-cluster wa-flex-nowrap wa-gap-2xs wa-caption-s">
                                         <wa-icon name="note-sticky"></wa-icon>
-                                        <span>${c.notas}</span>
+                                        <span class="wa-text-truncate">${c.notas}</span>
                                     </div>`
                                 : nothing}
                     </div>
 
-                    <div class="zi-item__side">
+                    <div class="wa-stack wa-align-items-end wa-gap-2xs">
                         <document-sync-status .documento=${this.colmena}></document-sync-status>
                     </div>
                 </div>

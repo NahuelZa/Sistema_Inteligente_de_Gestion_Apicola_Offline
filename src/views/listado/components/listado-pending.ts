@@ -19,10 +19,10 @@ export class ListadoPending extends LitElement {
 
   private renderSkeletonCard() {
     return html`
-      <wa-card class="zi-skeleton-card">
-        <div class="zi-skeleton-card__row">
+      <wa-card class="zi-card-compact">
+        <div class="wa-cluster wa-flex-nowrap wa-gap-m">
           <wa-skeleton effect="sheen" class="zi-skeleton-avatar"></wa-skeleton>
-          <div class="wa-stack wa-gap-xs zi-skeleton-card__lines">
+          <div class="wa-stack wa-gap-xs zi-flex-1">
             <wa-skeleton effect="sheen" class="zi-skeleton-line--medium"></wa-skeleton>
             <wa-skeleton effect="sheen" class="zi-skeleton-line--long"></wa-skeleton>
             <wa-skeleton effect="sheen" class="zi-skeleton-line--short"></wa-skeleton>
@@ -39,7 +39,7 @@ export class ListadoPending extends LitElement {
   override render() {
     return html`
       <div role="status" aria-label=${this.loadingText} class="wa-stack wa-gap-m">
-        <div class="zi-grid">
+        <div class="wa-grid wa-align-items-start zi-grid">
           ${this.renderSkeletonCard()}
           ${this.renderSkeletonCard()}
           ${this.renderSkeletonCard()}

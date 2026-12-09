@@ -30,11 +30,13 @@ export class FeedbackController implements ReactiveController {
   }
 
   private getIcon(variant: FeedbackVariant): string {
-    return variant === "success"
-      ? "circle-check"
-      : variant === "warning"
-        ? "triangle-exclamation"
-        : "circle-xmark";
+    if (variant === "success") {
+      return "circle-check";
+    } else if (variant === "warning") {
+      return "triangle-exclamation";
+    } else {
+      return "circle-xmark";
+    }
   }
 
   show(message: string, variant: FeedbackVariant = "success", durationMs = 4000): void {

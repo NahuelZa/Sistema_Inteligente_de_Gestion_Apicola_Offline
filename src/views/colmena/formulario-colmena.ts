@@ -88,13 +88,13 @@ export class FormularioColmena extends LitElement {
 
   override render() {
     return html`
-      <form id="form-nueva-colmena" data-testid="form-nueva-colmena" class="zi-form" @submit=${this.handleSubmit}>
-        <wa-card class="zi-form-card">
-          <h2 slot="header" class="zi-form__section">Datos generales</h2>
-          <div class="zi-form">
+      <form id="form-nueva-colmena" data-testid="form-nueva-colmena" class="wa-stack" @submit=${this.handleSubmit}>
+        <wa-card>
+          <h2 slot="header" class="wa-heading-s">Datos generales</h2>
+          <div class="wa-stack">
             <div class="form-group">
               <wa-select id="colmena-apiario" data-testid="colmena-apiario" name="apiarioId" placeholder="Seleccione un apiario" required with-clear size="medium">
-                <span slot="label" class="field-label">Apiario</span>
+                <span slot="label" class="wa-form-control-label">Apiario</span>
                 ${this.apiarios.map(
                   (a) => html`<wa-option value=${a.id} ?selected=${a.id === this.apiarioId}>${a.nombre}</wa-option>`
                 )}
@@ -103,7 +103,7 @@ export class FormularioColmena extends LitElement {
 
             <div class="form-group">
               <wa-input id="colmena-numero" data-testid="colmena-numero" name="numeroColmena" placeholder="Ej: COL-014" required with-clear size="medium">
-                <span slot="label" class="field-label">Número de colmena</span>
+                <span slot="label" class="wa-form-control-label">Número de colmena</span>
               </wa-input>
             </div>
 
@@ -119,8 +119,8 @@ export class FormularioColmena extends LitElement {
               ${this.feedback.render()}
             </div>
 
-            <div class="zi-form__actions">
-              <wa-button id="colmena-submit-btn" data-testid="colmena-submit-btn" type="submit" variant="brand" appearance="accent" class="zi-btn-block" ?loading=${this.loading}>
+            <div class="wa-stack wa-gap-s">
+              <wa-button id="colmena-submit-btn" data-testid="colmena-submit-btn" type="submit" variant="brand" appearance="accent" ?loading=${this.loading}>
                 <wa-icon slot="start" name="circle-check"></wa-icon>
                 Guardar
               </wa-button>
@@ -131,7 +131,6 @@ export class FormularioColmena extends LitElement {
                 variant="neutral"
                 appearance="outlined"
                 @click=${() => this.navigateToListado()}
-                class="zi-btn-block"
               >
                 Volver
               </wa-button>

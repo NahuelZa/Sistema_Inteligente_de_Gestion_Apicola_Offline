@@ -46,40 +46,40 @@ export class ApiarioCard extends LitElement {
 
         return html`
             <wa-card
-                    class="zi-item-card ${inactivo ? "zi-item--inactivo" : ""}"
+                    class="zi-card-compact ${inactivo ? "zi-item--inactivo" : ""}"
                     id="card-apiario-${a.id}"
                     data-testid="card-apiario"
             >
-                <div class="zi-item-card__row">
-                    <wa-avatar shape="rounded" class="zi-item__thumb" label="Apiario">
+                <div class="wa-cluster wa-flex-nowrap wa-gap-m">
+                    <wa-avatar shape="rounded" class="wa-brand zi-avatar-tone zi-item__thumb" label="Apiario">
                         <wa-icon slot="icon" name="cubes-stacked"></wa-icon>
                     </wa-avatar>
 
-                    <div class="zi-item__info">
-                        <div class="zi-item__titulo">
+                    <div class="wa-stack wa-gap-3xs zi-flex-1">
+                        <div class="wa-cluster wa-gap-xs">
                             <strong>${a.nombre}</strong>
                             ${inactivo
                                     ? html`<wa-badge variant="danger" appearance="accent" size="small">Inactivo</wa-badge>`
                                     : nothing}
                         </div>
-                        <div class="zi-item__meta">
+                        <div class="wa-cluster wa-flex-nowrap wa-gap-2xs wa-caption-s">
                             <wa-icon name="location-dot"></wa-icon>
-                            <span>${a.ubicacion || "Sin ubicación"}</span>
+                            <span class="wa-text-truncate">${a.ubicacion || "Sin ubicación"}</span>
                         </div>
-                        <div class="zi-item__meta">
+                        <div class="wa-cluster wa-flex-nowrap wa-gap-2xs wa-caption-s">
                             <wa-icon name="cube"></wa-icon>
-                            <span>${n} ${n === 1 ? "colmena" : "colmenas"}</span>
+                            <span class="wa-text-truncate">${n} ${n === 1 ? "colmena" : "colmenas"}</span>
                         </div>
                         ${a.notas
                                 ? html`
-                                <div class="zi-item__meta">
+                                <div class="wa-cluster wa-flex-nowrap wa-gap-2xs wa-caption-s">
                                     <wa-icon name="note-sticky"></wa-icon>
-                                    <span>${a.notas}</span>
+                                    <span class="wa-text-truncate">${a.notas}</span>
                                 </div>`
                                 : nothing}
                     </div>
 
-                    <div class="zi-item__side">
+                    <div class="wa-stack wa-align-items-end wa-gap-2xs">
                         <document-sync-status .documento=${this.apiario}></document-sync-status>
                     </div>
                 </div>

@@ -31,8 +31,11 @@ import '@awesome.me/webawesome/dist/components/number-ticker/number-ticker.js';
 
 import { ViewRouter } from './views';
 import { db } from './config/firebase';
+import { pwaInstallService } from './services';
 
 export { db };
+
+pwaInstallService.init();
 
 // Inicialización de la aplicación PWA y Enrutador de Vistas
 document.addEventListener('DOMContentLoaded', () => {

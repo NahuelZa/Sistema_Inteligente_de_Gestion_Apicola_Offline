@@ -97,20 +97,20 @@ export class LoginView extends LitElement {
     return html`
       <div class="zi-login">
         <img class="zi-login__imagen" src=${bgImg} alt="" />
-        <section class="zi-login__hero">          
+        <section class="wa-stack wa-align-items-center wa-justify-content-center wa-gap-2xs wa-text-center zi-login__hero">          
           <span class="zi-login__logo">🐝</span>
           <h1 class="zi-login__marca">Ziumeñ</h1>
           <p class="zi-login__tagline">Tu apiario, siempre en control</p>
         </section>
 
         <section class="zi-login__panel">
-          <div class="zi-login__card">
+          <div class="wa-stack zi-login__card">
             <div>
-              <h2 data-testid="auth-heading" class="zi-login__titulo">${title}</h2>
-              <p class="zi-login__subtitulo">${subtitle}</p>
+              <h2 data-testid="auth-heading" class="wa-heading-xl zi-login__titulo">${title}</h2>
+              <p class="wa-body-m zi-login__subtitulo">${subtitle}</p>
             </div>
 
-            <form id="form-auth" class="zi-form" @submit=${this.handleSubmit}>
+            <form id="form-auth" class="wa-stack" @submit=${this.handleSubmit}>
               <div class="form-group">
                 <wa-input
                     id="auth-email"
@@ -122,7 +122,7 @@ export class LoginView extends LitElement {
                     with-clear
                     size="medium"
                 >
-                  <span slot="label" class="field-label">Email</span>
+                  <span slot="label" class="wa-form-control-label">Email</span>
                 </wa-input>
               </div>
 
@@ -137,7 +137,7 @@ export class LoginView extends LitElement {
                     password-toggle
                     size="medium"
                 >
-                  <span slot="label" class="field-label">Contraseña</span>
+                  <span slot="label" class="wa-form-control-label">Contraseña</span>
                 </wa-input>
               </div>
 
@@ -145,7 +145,7 @@ export class LoginView extends LitElement {
                 ${this.feedback.render()}
               </div>
 
-              <div class="zi-form__actions">
+              <div class="wa-stack wa-gap-s">
                 <wa-button
                     id="auth-submit-btn"
                     data-testid="auth-submit-btn"
@@ -153,7 +153,6 @@ export class LoginView extends LitElement {
                     variant="brand"
                     appearance="accent"
                     size="large"
-                    class="zi-btn-block"
                     ?loading=${this.loading}
                 >
                   <wa-icon slot="start" name="arrow-right-to-bracket"></wa-icon>
@@ -166,7 +165,6 @@ export class LoginView extends LitElement {
                     variant="neutral"
                     appearance="outlined"
                     size="large"
-                    class="zi-btn-block"
                     @click=${() => this.toggleMode()}
                 >
                   ${toggleLabel}
