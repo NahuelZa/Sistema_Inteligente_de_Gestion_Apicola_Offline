@@ -24,7 +24,7 @@ const ESPERA_SERVIDOR_MS = 3_000;
 
 /**
  * Clase genérica para abstraer y encapsular el acceso y operaciones con colecciones de Cloud Firestore.
- * Proporciona métodos CRUD, persistencia offline transparente y filtrado por usuario autenticado.
+ * Proporciona operaciones de persistencia offline y filtrado por usuario autenticado.
  *
  * Los servicios concretos deben sobreescribir `createModel()` para retornar instancias de clases modelo
  * en lugar de objetos planos, aprovechando el método `esActivo()` de ModeloBase.
@@ -140,23 +140,6 @@ export class FirestoreService<T extends DocumentData = DocumentData> {
         const docRef = this.getDocRef(id);
         await updateDoc(docRef, data as DocumentData);
     }
-
-
-    /**
-     * Elimina un documento específico por su ID asegurando que el usuario esté autenticado.
-     * @param id Identificador del documento a eliminar.
-
-     @FirestoreService.withTimeout(3_000)
-      public async delete(id: string): Promise<void> {
-      const currentUserId = this.auth.getCurrentUserId();
-      if (!currentUserId) {
-      throw new Error("Operación rechazada: Usuario no autenticado.");
-      }
-
-      const docRef = this.getDocRef(id);
-      await deleteDoc(docRef);
-      }
-     */
     /**
      * Decorador que envuelve un método asíncrono con un timeout.
      * Si el método no resuelve en el tiempo especificado, rechaza con un Error de Timeout.
