@@ -5,7 +5,7 @@ import type {Inspeccion} from "../../../models";
 import {inspeccionService, colmenaService, apiarioService} from "../../../services";
 import {ROUTES} from "../../../constants";
 import {dispatchNavigate} from "../../../utils";
-import {FeedbackController, FirestoreController, ListadoController} from "../../../controllers";
+import {FeedbackController, FirestoreController, ListadoController, type FiltroEstado} from "../../../controllers";
 import "./listado-layout";
 import type {ListadoLayoutConfig} from "./listado-layout";
 import "../../components/app-prompt-dialog";
@@ -29,10 +29,16 @@ export class InspeccionesListado extends LitElement {
     emptyTitle: "No hay inspecciones registradas",
     emptyDescription: "Registra la primera revisión sanitaria de tus colmenas en campo.",
     noActiveText: "No hay inspecciones activas.",
+    noInactiveText: "No hay inspecciones anuladas.",
+    noResultsTestId: "inspecciones-sin-resultados",
     newButtonText: "Nueva inspección",
     newButtonTestId: "btn-nueva-inspeccion",
-    showInactiveLabel: "Mostrar anuladas",
-    showInactiveHint: "Incluye inspecciones anuladas",
+    filterAriaLabel: "Filtrar inspecciones",
+    filterLabels: {
+      todos: "Todas",
+      activos: "Activas",
+      inactivos: "Anuladas",
+    },
   };
 
   override createRenderRoot() {
@@ -64,8 +70,8 @@ export class InspeccionesListado extends LitElement {
     this.task?.loadDocuments();
   }
 
-  private handleToggleInactive(e: CustomEvent): void {
-    this.listado.toggleInactive(e.detail.showInactive);
+  private handleFilterChange(e: CustomEvent<{ filtro: FiltroEstado }>): void {
+    this.listado.setFiltro(e.detail.filtro);
   }
 
   private handleRequestAnular(inspeccion: ModeloBase): void {
@@ -129,17 +135,19 @@ export class InspeccionesListado extends LitElement {
           ></listado-error>
         `,
         complete: (items: ModeloBase[]) => {
+          const counts = this.listado.getCounts(items);
           const filtrados = this.listado.getFilteredItems(items);
 
           return html`
             <listado-layout
               .config=${this.layoutConfig}
-              .totalItems=${items.length}
+              .totalItems=${counts.total}
+              .activeItems=${counts.activos}
               .filteredItems=${filtrados}
-              .showInactive=${this.listado.mostrarInactivos}
+              .filtro=${this.listado.filtro}
               .renderItem=${this.renderItem}
               @listado-create=${this.handleCreate}
-              @listado-toggle-inactive=${this.handleToggleInactive}
+              @listado-filter-change=${this.handleFilterChange}
             ></listado-layout>
           `;
         },

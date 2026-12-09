@@ -1,7 +1,9 @@
 import {html, LitElement, nothing, type TemplateResult} from "lit";
 import {customElement, property} from "lit/decorators.js";
+import type {FiltroEstado} from "../../../controllers";
 import "./listado-empty";
 import "./listado-toolbar";
+import type {FiltroEstadoLabels} from "./listado-toolbar";
 
 export interface ListadoLayoutConfig {
   /** Icono para el estado vacío. */
@@ -12,39 +14,46 @@ export interface ListadoLayoutConfig {
   emptyDescription: string;
   /** Texto cuando no hay items activos. */
   noActiveText: string;
+  /** Texto cuando no hay items inactivos/anulados. */
+  noInactiveText: string;
+  /** data-testid opcional del mensaje sin resultados. */
+  noResultsTestId?: string;
   /** Texto del botón de crear. */
   newButtonText: string;
   /** data-testid del botón de crear. */
   newButtonTestId: string;
-  /** Etiqueta del checkbox de inactivos. */
-  showInactiveLabel: string;
-  /** Texto de ayuda del checkbox. */
-  showInactiveHint: string;
+  /** Etiqueta accesible del grupo de filtros. */
+  filterAriaLabel: string;
+  /** Etiquetas para los botones de filtro (todos, activos, inactivos). */
+  filterLabels: FiltroEstadoLabels;
 }
 
 /**
  * Componente que encapsula la lógica de render compartido entre listados:
- * estado vacío total, sin activos, y caso normal con toolbar + items.
+ * estado vacío total, sin resultados para el filtro, y caso normal con toolbar + items.
  *
  * El componente padre pasa los items filtrados y una función renderItem;
  * este componente decide qué rama mostrar y renderiza los items en el caso normal.
  *
  * @event listado-create - Disparado cuando se hace clic en el botón de crear.
- * @event listado-toggle-inactive - Disparado cuando cambia el estado del checkbox.
+ * @event listado-filter-change - Disparado cuando cambia el filtro de estado.
  */
 @customElement("listado-layout")
 export class ListadoLayout extends LitElement {
 
   @property({type: Object}) config: ListadoLayoutConfig | null = null;
 
-  /** Items filtrados (activos o todos, según showInactive). */
+  /** Items filtrados según el filtro seleccionado. */
   @property({type: Array}) filteredItems: unknown[] = [];
 
   /** Total de items sin filtrar. */
   @property({type: Number}) totalItems = 0;
 
-  /** Si el checkbox de inactivos está marcado. */
-  @property({type: Boolean}) showInactive = false;
+  /** Cantidad de items activos sin filtrar. */
+  @property({type: Number}) activeItems = 0;
+
+  /** Filtro de estado activo. */
+  @property({type: String}) filtro: FiltroEstado = "activos";
 
   /** Función que recibe un item y devuelve su template. */
   @property({type: Function}) renderItem: ((item: unknown) => TemplateResult) | null = null;
@@ -60,10 +69,10 @@ export class ListadoLayout extends LitElement {
     }));
   }
 
-  private handleToggleInactive(e: CustomEvent): void {
-    this.showInactive = e.detail.showInactive;
-    this.dispatchEvent(new CustomEvent('listado-toggle-inactive', {
-      detail: { showInactive: e.detail.showInactive },
+  private handleFilterChange(e: CustomEvent<{ filtro: FiltroEstado }>): void {
+    this.filtro = e.detail.filtro;
+    this.dispatchEvent(new CustomEvent('listado-filter-change', {
+      detail: { filtro: e.detail.filtro },
       bubbles: true,
       composed: true,
     }));
@@ -77,10 +86,12 @@ export class ListadoLayout extends LitElement {
       emptyTitle,
       emptyDescription,
       noActiveText,
+      noInactiveText,
+      noResultsTestId,
       newButtonText,
       newButtonTestId,
-      showInactiveLabel,
-      showInactiveHint,
+      filterAriaLabel,
+      filterLabels,
     } = this.config;
 
     // Si no hay items en absoluto, mostrar estado vacío
@@ -97,41 +108,30 @@ export class ListadoLayout extends LitElement {
       `;
     }
 
-    // Si no hay activos y el checkbox no está marcado, mostrar toolbar + empty sin activos
-    if (this.filteredItems.length === 0 && !this.showInactive) {
-      return html`
-        <listado-toolbar
-          .newButtonText=${newButtonText}
-          .newButtonTestId=${newButtonTestId}
-          .showInactiveLabel=${showInactiveLabel}
-          .showInactiveHint=${showInactiveHint}
-          @listado-create=${this.handleCreate}
-          @listado-toggle-inactive=${this.handleToggleInactive}
-        ></listado-toolbar>
-        <listado-empty
-          .emptyIcon=${emptyIcon}
-          .noActiveText=${noActiveText}
-          .newButtonText=${newButtonText}
-          .newButtonTestId=${newButtonTestId}
-          .noActive=${true}
-          @listado-create=${this.handleCreate}
-        ></listado-empty>
-      `;
-    }
+    const inactiveItems = Math.max(0, this.totalItems - this.activeItems);
 
     return html`
       <listado-toolbar
         .newButtonText=${newButtonText}
         .newButtonTestId=${newButtonTestId}
-        .showInactiveLabel=${showInactiveLabel}
-        .showInactiveHint=${showInactiveHint}
-        .showInactive=${this.showInactive}
+        .filtro=${this.filtro}
+        .totalCount=${this.totalItems}
+        .activeCount=${this.activeItems}
+        .inactiveCount=${inactiveItems}
+        .filterAriaLabel=${filterAriaLabel}
+        .filterLabels=${filterLabels}
         @listado-create=${this.handleCreate}
-        @listado-toggle-inactive=${this.handleToggleInactive}
+        @listado-filter-change=${this.handleFilterChange}
       ></listado-toolbar>
-      <div class="wa-grid wa-align-items-start zi-grid">
-        ${this.filteredItems.map((item) => this.renderItem!(item))}
-      </div>
+      ${this.filteredItems.length === 0
+        ? html`
+          <p class="wa-text-center wa-color-text-quiet zi-empty-msg" data-testid=${noResultsTestId || nothing}>
+            ${this.filtro === "inactivos" ? noInactiveText : noActiveText}
+          </p>`
+        : html`
+          <div class="wa-grid wa-align-items-start zi-grid">
+            ${this.filteredItems.map((item) => this.renderItem!(item))}
+          </div>`}
     `;
   }
 }

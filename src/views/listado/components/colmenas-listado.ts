@@ -5,12 +5,10 @@ import {ApiarioModel, ColmenaModel} from "../../../models";
 import {colmenaService, apiarioService} from "../../../services";
 import {ROUTES} from "../../../constants";
 import {dispatchNavigate} from "../../../utils";
-import {FeedbackController, FirestoreController} from "../../../controllers";
+import {FeedbackController, FirestoreController, ListadoController, type FiltroEstado} from "../../../controllers";
 import "../../components/app-confirm-dialog";
 import "./listado-toolbar";
 import "./listado-empty";
-
-type FiltroColmenas = "todas" | "activas" | "inactivas";
 
 /**
  * Componente para listar y gestionar colmenas.
@@ -22,11 +20,11 @@ export class ColmenasListado extends LitElement {
 
   private feedback = new FeedbackController(this, { mode: "toast" });
   private task: FirestoreController<Colmena> | null = null;
+  private listado = new ListadoController(this);
   @state() private apiarios: ModeloBase[] = [];
   @state() private deletingId: string | null = null;
   @state() private colmenaPendiente: ColmenaModel | null = null;
   @state() private busqueda = "";
-  @state() private filtro: FiltroColmenas = "activas";
 
   override createRenderRoot() {
     return this;
@@ -107,13 +105,16 @@ export class ColmenasListado extends LitElement {
 
   private filtrar(items: ModeloBase[]): ModeloBase[] {
     const q = this.busqueda.trim().toLowerCase();
-    return items.filter((item) => {
+    const porEstado = this.listado.getFilteredItems(items);
+    if (!q) return porEstado;
+    return porEstado.filter((item) => {
       const c = item as ColmenaModel;
-      if (this.filtro === "activas" && !c.esActivo()) return false;
-      if (this.filtro === "inactivas" && c.esActivo()) return false;
-      if (!q) return true;
       return `${c.numeroColmena} ${this.nombreApiario(c.apiarioId)}`.toLowerCase().includes(q);
     });
+  }
+
+  private handleFilterChange(e: CustomEvent<{ filtro: FiltroEstado }>): void {
+    this.listado.setFiltro(e.detail.filtro);
   }
 
   private mensajeSinResultados(totalEnAlcance: number): string {
@@ -123,22 +124,9 @@ export class ColmenasListado extends LitElement {
     if (totalEnAlcance === 0 && this.apiarioId) {
       return `No hay colmenas registradas en "${this.nombreApiario(this.apiarioId)}".`;
     }
-    return this.filtro === "inactivas"
+    return this.listado.filtro === "inactivos"
         ? "No hay colmenas inactivas."
         : "No hay colmenas activas.";
-  }
-
-  private renderChip(valor: FiltroColmenas, etiqueta: string, cantidad: number) {
-    return html`
-      <wa-radio
-        appearance="button"
-        value=${valor}
-        data-testid="filtro-${valor}"
-      >
-        ${etiqueta}
-        <wa-badge variant="neutral" appearance="filled" pill size="s">${cantidad}</wa-badge>
-      </wa-radio>
-    `;
   }
 
   private renderItem = (colmena: ModeloBase) => {
@@ -190,15 +178,22 @@ export class ColmenasListado extends LitElement {
             ? items.filter((i) => (i as ColmenaModel).apiarioId === this.apiarioId)
             : items;
           const filtrados = this.filtrar(itemsEnAlcance);
-          const activas = itemsEnAlcance.filter((i) => (i as ColmenaModel).esActivo()).length;
+          const counts = this.listado.getCounts(itemsEnAlcance);
           const apiario = this.apiarioActual;
 
           return html`
             <listado-toolbar
-              hide-inactive-toggle
+              ?hide-filters=${itemsEnAlcance.length === 0}
               .newButtonText=${"Nueva colmena"}
               .newButtonTestId=${"btn-nueva-colmena"}
+              .filtro=${this.listado.filtro}
+              .totalCount=${counts.total}
+              .activeCount=${counts.activos}
+              .inactiveCount=${counts.inactivos}
+              .filterAriaLabel=${"Filtrar colmenas"}
+              .filterLabels=${{ todos: "Todas", activos: "Activas", inactivos: "Inactivas" }}
               @listado-create=${this.handleCreate}
+              @listado-filter-change=${this.handleFilterChange}
             ></listado-toolbar>
 
             <div class="zi-filtros-barra">
@@ -270,21 +265,6 @@ export class ColmenasListado extends LitElement {
                   @listado-create=${this.handleCreate}
                 ></listado-empty>`
               : html`
-                <wa-radio-group
-                  class="zi-chips"
-                  orientation="horizontal"
-                  size="s"
-                  aria-label="Filtrar colmenas"
-                  .value=${this.filtro}
-                  @change=${(e: Event) => {
-                    this.filtro = (e.target as HTMLElement & { value: FiltroColmenas }).value;
-                  }}
-                >
-                  ${this.renderChip("todas", "Todas", itemsEnAlcance.length)}
-                  ${this.renderChip("activas", "Activas", activas)}
-                  ${this.renderChip("inactivas", "Inactivas", itemsEnAlcance.length - activas)}
-                </wa-radio-group>
-
                 ${filtrados.length === 0
                   ? html`<p class="wa-text-center wa-color-text-quiet zi-empty-msg" data-testid="colmenas-sin-resultados">
                            ${this.mensajeSinResultados(itemsEnAlcance.length)}

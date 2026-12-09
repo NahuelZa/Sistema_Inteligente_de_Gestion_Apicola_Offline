@@ -3,8 +3,9 @@ import {customElement, state} from "lit/decorators.js";
 import {ROUTES} from "../../../constants";
 import {dispatchNavigate} from "../../../utils";
 import "../../components/app-confirm-dialog";
-import {FeedbackController, FirestoreController, ListadoController} from "../../../controllers";
-import type {ListadoLayoutConfig} from "./listado-layout";
+import {FeedbackController, FirestoreController, ListadoController, type FiltroEstado} from "../../../controllers";
+import "./listado-toolbar";
+import "./listado-empty";
 import type {ModeloBase} from "../../../models";
 import {apiarioService, colmenaService} from "../../../services";
 import {ApiarioModel, ColmenaModel, type Apiario} from "../../../models";
@@ -22,17 +23,6 @@ export class ApiariosListado extends LitElement {
     @state() private apiarioPendiente: ApiarioModel | null = null;
     @state() private colmenas: ModeloBase[] = [];
     @state() private busqueda = "";
-
-    private readonly layoutConfig: ListadoLayoutConfig = {
-        emptyIcon: "cubes-stacked",
-        emptyTitle: "No hay apiarios registrados",
-        emptyDescription: "Crea tu primer apiario para comenzar a gestionarlo.",
-        noActiveText: "No hay apiarios activos.",
-        newButtonText: "Nuevo apiario",
-        newButtonTestId: "btn-nuevo-apiario",
-        showInactiveLabel: "Mostrar inactivos",
-        showInactiveHint: "Incluye apiarios dados de baja",
-    };
 
     override createRenderRoot() {
         return this;
@@ -78,8 +68,17 @@ export class ApiariosListado extends LitElement {
         });
     }
 
-    private handleToggleInactive(e: CustomEvent): void {
-        this.listado.toggleInactive(e.detail.showInactive);
+    private handleFilterChange(e: CustomEvent<{ filtro: FiltroEstado }>): void {
+        this.listado.setFiltro(e.detail.filtro);
+    }
+
+    private mensajeSinResultados(): string {
+        if (this.busqueda.trim() !== "") {
+            return `No hay apiarios que coincidan con "${this.busqueda}".`;
+        }
+        return this.listado.filtro === "inactivos"
+            ? "No hay apiarios inactivos."
+            : "No hay apiarios activos.";
     }
 
     private handleDelete(apiario: ModeloBase): void {
@@ -155,40 +154,57 @@ export class ApiariosListado extends LitElement {
                     ></listado-error>
                 `,
                 complete: (items: ModeloBase[]) => {
+                    if (items.length === 0) {
+                        return html`
+                            <listado-empty
+                                .emptyIcon=${"cubes-stacked"}
+                                .emptyTitle=${"No hay apiarios registrados"}
+                                .emptyDescription=${"Crea tu primer apiario para comenzar a gestionarlo."}
+                                .newButtonText=${"Nuevo apiario"}
+                                .newButtonTestId=${"btn-nuevo-apiario"}
+                                @listado-create=${this.handleCreate}
+                            ></listado-empty>
+                        `;
+                    }
+
+                    const counts = this.listado.getCounts(items);
                     const filtrados = this.filtrarPorBusqueda(this.listado.getFilteredItems(items));
-                    const buscando = this.busqueda.trim() !== "";
 
                     return html`
-                        ${items.length > 0
-                                ? html`
-                                    <wa-input
-                                            class="zi-search"
-                                            data-testid="apiarios-buscar"
-                                            placeholder="Buscar apiario o ubicación..."
-                                            with-clear
-                                            .value=${this.busqueda}
-                                            @input=${(e: Event) => {
-                                                this.busqueda = (e.target as HTMLInputElement).value;
-                                            }}
-                                    >
-                                        <wa-icon slot="start" name="magnifying-glass"></wa-icon>
-                                    </wa-input>`
-                                : nothing}
+                        <listado-toolbar
+                            .newButtonText=${"Nuevo apiario"}
+                            .newButtonTestId=${"btn-nuevo-apiario"}
+                            .filtro=${this.listado.filtro}
+                            .totalCount=${counts.total}
+                            .activeCount=${counts.activos}
+                            .inactiveCount=${counts.inactivos}
+                            .filterAriaLabel=${"Filtrar apiarios"}
+                            .filterLabels=${{ todos: "Todos", activos: "Activos", inactivos: "Inactivos" }}
+                            @listado-create=${this.handleCreate}
+                            @listado-filter-change=${this.handleFilterChange}
+                        ></listado-toolbar>
 
-                        ${buscando && filtrados.length === 0
+                        <wa-input
+                                class="zi-search"
+                                data-testid="apiarios-buscar"
+                                placeholder="Buscar apiario o ubicación..."
+                                with-clear
+                                .value=${this.busqueda}
+                                @input=${(e: Event) => {
+                                    this.busqueda = (e.target as HTMLInputElement).value;
+                                }}
+                        >
+                            <wa-icon slot="start" name="magnifying-glass"></wa-icon>
+                        </wa-input>
+
+                        ${filtrados.length === 0
                                 ? html`<p class="wa-text-center wa-color-text-quiet zi-empty-msg" data-testid="apiarios-sin-resultados">
-                                    No hay apiarios que coincidan con "${this.busqueda}".
+                                    ${this.mensajeSinResultados()}
                                 </p>`
                                 : html`
-                                    <listado-layout
-                                            .config=${this.layoutConfig}
-                                            .totalItems=${items.length}
-                                            .filteredItems=${filtrados}
-                                            .showInactive=${this.listado.mostrarInactivos}
-                                            .renderItem=${this.renderItem}
-                                            @listado-create=${this.handleCreate}
-                                            @listado-toggle-inactive=${this.handleToggleInactive}
-                                    ></listado-layout>`}
+                                    <div class="wa-grid wa-align-items-start zi-grid">
+                                        ${filtrados.map(this.renderItem)}
+                                    </div>`}
                     `;
                 },
             })}

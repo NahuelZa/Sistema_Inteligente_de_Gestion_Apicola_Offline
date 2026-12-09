@@ -2,6 +2,7 @@ import {html, LitElement, nothing} from "lit";
 import {Router} from "@lit-labs/router";
 import "@awesome.me/webawesome/dist/components/icon/icon.js";
 import "@awesome.me/webawesome/dist/components/button/button.js";
+import "@awesome.me/webawesome/dist/components/page/page.js";
 import {ROUTES, VIEWS, SECCIONES_PROXIMAMENTE, type ViewType} from "../constants";
 import {NAVIGATE_EVENT, type NavigateDetail} from "../utils";
 import {apiarioService, colmenaService, authService} from "../services";
@@ -254,28 +255,30 @@ export class AppRouter extends LitElement {
         const conNav = this.listo && this.currentView !== VIEWS.LOGIN;
 
         return html`
-            <div class="zi-shell">
-                ${conNav ? this.renderChrome() : nothing}
-
-                <div class="zi-shell__main">
-                    ${conNav ? this.renderHeader() : nothing}
-
-                    <main class="wa-stack zi-shell__content ${conNav ? "" : "zi-shell__content--login"}">
+            ${conNav
+                ? html`
+                    <wa-page mobile-breakpoint="900" disable-navigation-toggle>
+                        ${this.renderChrome()}
+                        ${this.renderHeader()}
+                        <main class="wa-stack">
+                            ${this.router.outlet()}
+                        </main>
+                    </wa-page>`
+                : html`
+                    <main class="wa-stack">
                         ${this.router.outlet()}
-                    </main>
-                </div>
-            </div>
+                    </main>`}
             <app-toast placement="bottom-end"></app-toast>
         `;
     }
 
     private renderChrome() {
-        return html`<app-nav .path=${this.currentPath}></app-nav>`;
+        return html`<app-nav slot="menu" .path=${this.currentPath}></app-nav>`;
     }
 
     private renderHeader() {
         return html`
-        <header class="view-header">
+        <header slot="main-header" class="view-header">
             <div class="wa-split wa-gap-s">
                 <h1 class="wa-cluster wa-gap-xs wa-heading-xl" id="${this.currentView}-view-title">
                     <span aria-hidden="true">🐝</span>

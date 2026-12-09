@@ -1,11 +1,13 @@
 import type {ReactiveController, ReactiveControllerHost} from "lit";
 import {ModeloBase} from "../models";
 
+export type FiltroEstado = "todos" | "activos" | "inactivos";
+
 /**
- * Controller reutilizable para gestionar el filtrado de items inactivos
- * en componentes de listado.
+ * Controller reutilizable para gestionar el filtrado de items por estado
+ * (todos, activos o inactivos) en componentes de listado.
  *
- * Encapsula el estado `mostrarInactivos` y la lógica de filtrado,
+ * Encapsula el estado `filtro` y la lógica de filtrado y conteo,
  * eliminando código repetido entre los componentes de listado.
  * Utiliza el método `esActivo()` de `ModeloBase` para determinar
  * si un item está activo.
@@ -13,7 +15,7 @@ import {ModeloBase} from "../models";
 export class ListadoController implements ReactiveController {
   private host: ReactiveControllerHost;
 
-  public mostrarInactivos = false;
+  public filtro: FiltroEstado = "activos";
 
   constructor(host: ReactiveControllerHost) {
     this.host = host;
@@ -25,20 +27,32 @@ export class ListadoController implements ReactiveController {
   }
 
   /**
-   * Filtra los items según el estado de `mostrarInactivos`.
+   * Filtra los items según el estado de `filtro`.
    * Usa el método `esActivo()` de cada modelo para determinar visibilidad.
    */
   getFilteredItems(items: ModeloBase[]): ModeloBase[] {
-    return this.mostrarInactivos
-      ? items
-      : items.filter((item) => item.esActivo());
+    if (this.filtro === "todos") return items;
+    if (this.filtro === "activos") return items.filter((item) => item.esActivo());
+    return items.filter((item) => !item.esActivo());
   }
 
   /**
-   * Alterna la visibilidad de items inactivos.
+   * Calcula las cantidades totales, activas e inactivas para los chips de filtro.
    */
-  toggleInactive(showInactive: boolean): void {
-    this.mostrarInactivos = showInactive;
+  getCounts(items: ModeloBase[]): { total: number; activos: number; inactivos: number } {
+    const activos = items.filter((item) => item.esActivo()).length;
+    return {
+      total: items.length,
+      activos,
+      inactivos: items.length - activos,
+    };
+  }
+
+  /**
+   * Cambia el filtro de estado activo y actualiza la vista.
+   */
+  setFiltro(filtro: FiltroEstado): void {
+    this.filtro = filtro;
     this.host.requestUpdate();
   }
 }

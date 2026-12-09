@@ -166,30 +166,17 @@ wa-button[variant="brand"]::part(button) {
 }
 
 /* ===== Marco de la app y navegación ===== */
-.zi-shell {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+wa-page {
+  background-color: var(--wa-color-surface-lowered);
 }
 
-.zi-shell__main {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.zi-shell__content {
-  flex: 1;
-  width: 100%;
-  box-sizing: border-box;
+wa-page > main {
   padding: var(--wa-space-l);
+}
+
+wa-page[view='mobile'] > main {
   /* deja lugar para la barra inferior en celular */
   padding-bottom: calc(88px + env(safe-area-inset-bottom));
-}
-
-.zi-shell__content--login {
-  padding: 0;
 }
 
 app-nav {
@@ -259,14 +246,6 @@ app-nav {
 }
 
 @media (min-width: 900px) {
-  .zi-shell {
-    flex-direction: row;
-  }
-
-  .zi-shell__content {
-    padding-bottom: var(--wa-space-l);
-  }
-
   .zi-nav {
     inset: auto;
     position: sticky;
@@ -274,7 +253,7 @@ app-nav {
     align-self: flex-start;
     flex-shrink: 0;
     width: 240px;
-    height: 100vh;
+    min-height: 100dvh;
     box-sizing: border-box;
     padding: var(--wa-space-l) var(--wa-space-m);
     background: var(--zi-sidebar);
@@ -534,7 +513,6 @@ listado-toolbar {
 /* ===== Filtros tipo "chip" ===== */
 .zi-chips {
   display: block;
-  margin-bottom: var(--wa-space-m);
 }
 
 .zi-chips::part(form-control-input) {
@@ -543,40 +521,6 @@ listado-toolbar {
 
 .zi-chips wa-radio[appearance="button"] wa-badge {
   margin-inline-start: var(--wa-space-2xs);
-}
-
-/* ===== Inspección: botones grandes ===== */
-.zi-tiles {
-  --min-column-size: 10rem;
-}
-
-.zi-tile {
-  all: unset;
-  box-sizing: border-box;
-  position: relative;
-  min-height: 104px;
-  padding: var(--wa-space-s);
-  background-color: var(--wa-color-fill-quiet);
-  color: var(--wa-color-on-quiet);
-  font-weight: var(--wa-font-weight-semibold);
-  font-size: var(--wa-font-size-s);
-  cursor: pointer;
-}
-
-.zi-tile wa-icon {
-  font-size: 2rem;
-  margin: 0;
-}
-
-.zi-tile:focus-visible {
-  outline: 2px solid var(--zi-brand);
-  outline-offset: 2px;
-}
-
-.zi-tile__soon {
-  position: absolute;
-  top: 8px;
-  right: 8px;
 }
 
 /* ===== Inicio ===== */

@@ -31,7 +31,6 @@ export class FormularioInspeccion extends LitElement {
   @state() private loading = false;
   @state() private colmenaId = "";
   @state() private noEvaluado = false;
-  @state() private proximamente: { titulo: string; icono: string } | null = null;
 
   private feedback = new FeedbackController(this);
 
@@ -61,23 +60,6 @@ export class FormularioInspeccion extends LitElement {
     if (select) {
       select.value = "";
     }
-  }
-
-  private irASalud(): void {
-    this.querySelector("#inspeccion-seccion-salud")
-        ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-
-  private moverColmena(): void {
-    if (!this.colmenaId) {
-      this.feedback.show("Elegí primero la colmena que querés mover.", "warning");
-      return;
-    }
-    dispatchNavigate(this, `${ROUTES.TRASLADO}/${this.colmenaId}`);
-  }
-
-  private mostrarProximamente(titulo: string, icono: string): void {
-    this.proximamente = { titulo, icono };
   }
 
 
@@ -171,7 +153,6 @@ export class FormularioInspeccion extends LitElement {
     notasTextarea.value = "";
     this.colmenaId = "";
     this.noEvaluado = false;
-    this.proximamente = null;
   }
 
   private navigateToListado(): void {
@@ -198,33 +179,6 @@ export class FormularioInspeccion extends LitElement {
               <wa-icon name="cube"></wa-icon>
               <strong>${sel.numeroColmena}</strong> · ${this.getApiarioName(sel.apiarioId)}
             </wa-tag>`
-        : nothing}
-
-      <div class="wa-grid wa-gap-s zi-tiles">
-        <button type="button" class="wa-stack wa-align-items-center wa-justify-content-center wa-gap-2xs wa-text-center wa-border-radius-l zi-tile wa-brand" data-testid="tile-salud" @click=${this.irASalud}>
-          <wa-icon name="heart-pulse"></wa-icon>
-          <span>Salud de la colmena</span>
-        </button>
-        <button type="button" class="wa-stack wa-align-items-center wa-justify-content-center wa-gap-2xs wa-text-center wa-border-radius-l zi-tile wa-success" data-testid="tile-voz"
-                @click=${() => this.mostrarProximamente("Nota de voz", "microphone")}>
-          <wa-badge class="zi-tile__soon" variant="neutral" appearance="filled" pill size="s">Próximamente</wa-badge>
-          <wa-icon name="microphone"></wa-icon>
-          <span>Agregar nota de voz</span>
-        </button>
-        <button type="button" class="wa-stack wa-align-items-center wa-justify-content-center wa-gap-2xs wa-text-center wa-border-radius-l zi-tile zi-tone-info" data-testid="tile-foto"
-                @click=${() => this.mostrarProximamente("Fotos de la inspección", "camera")}>
-          <wa-badge class="zi-tile__soon" variant="neutral" appearance="filled" pill size="s">Próximamente</wa-badge>
-          <wa-icon name="camera"></wa-icon>
-          <span>Agregar foto</span>
-        </button>
-        <button type="button" class="wa-stack wa-align-items-center wa-justify-content-center wa-gap-2xs wa-text-center wa-border-radius-l zi-tile wa-warning" data-testid="tile-mover" @click=${this.moverColmena}>
-          <wa-icon name="truck"></wa-icon>
-          <span>Mover colmena</span>
-        </button>
-      </div>
-
-      ${this.proximamente
-        ? html`<en-construccion banner titulo=${this.proximamente.titulo} icono=${this.proximamente.icono}></en-construccion>`
         : nothing}
 
       <wa-card>
