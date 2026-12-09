@@ -135,6 +135,19 @@ async function setupGestionUser(page: any) {
   await page.toHaveURLPath('/apiarios');
 }
 
+/**
+ * Abre el popover del indicador de sincronización si está cerrado y espera a que el estado sea visible.
+ */
+async function openSyncPopover(page: any) {
+  const trigger = page.getByTestId('sync-popover-trigger');
+  await expect(trigger).toBeVisible();
+  const isOpen = await page.locator('#sync-popover').evaluate((el: Element) => el.hasAttribute('open'));
+  if (!isOpen) {
+    await trigger.click();
+  }
+  await expect(page.locator('#sync-status')).toBeVisible();
+}
+
 test.describe('Ziumeñ Application', () => {
   test('debe cargar la página principal correctamente', async ({ page }) => {
     await page.goto('/');
@@ -363,7 +376,9 @@ test.describe('Alta de datos en terreno - Modo Offline', () => {
     const feedback = await page.getByTestId('apiario-feedback').textContent();
     expect(feedback).toContain('Pendiente de sincronización');
 
-    // Verificar que el sync-indicator muestra el estado offline
+    // Verificar que el sync-indicator muestra el estado offline y abrir su popover
+    await expect(page.getByTestId('sync-popover-trigger')).toContainText('Sin conexión');
+    await openSyncPopover(page);
     const syncStatus = page.locator('#sync-status');
     await expect(syncStatus).toBeVisible();
     await expect(syncStatus).toContainText('Sin conexión');
@@ -390,7 +405,9 @@ test.describe('Alta de datos en terreno - Modo Offline', () => {
     const feedback = await page.getByTestId('apiario-feedback').textContent();
     expect(feedback).toContain('Guardado localmente');
 
-    // Verificar que el badge de estado indica modo offline
+    // Verificar que el trigger y el badge dentro del popover indican modo offline
+    await expect(page.getByTestId('sync-popover-trigger')).toContainText('Sin conexión');
+    await openSyncPopover(page);
     const syncStatus = page.locator('#sync-status');
     await expect(syncStatus).toBeVisible();
     await expect(syncStatus).toContainText('modo local');
@@ -421,6 +438,8 @@ test.describe('Transición Offline -> Online - Sincronización automática', () 
     expect(feedbackOffline).toContain('Pendiente de sincronización');
 
     // Verificar badge de estado offline
+    await expect(page.getByTestId('sync-popover-trigger')).toContainText('Sin conexión');
+    await openSyncPopover(page);
     const syncStatus = page.locator('#sync-status');
     await expect(syncStatus).toContainText('Sin conexión');
 
@@ -435,6 +454,8 @@ test.describe('Transición Offline -> Online - Sincronización automática', () 
     await page.waitForTimeout(5000);
 
     // Verificar que el estado ya no indica offline
+    await expect(page.getByTestId('sync-popover-trigger')).not.toContainText('Sin conexión');
+    await openSyncPopover(page);
     const syncStatusAfter = page.locator('#sync-status');
     await expect(syncStatusAfter).not.toContainText('Sin conexión');
 
@@ -475,6 +496,8 @@ test.describe('Transición Offline -> Online - Sincronización automática', () 
     expect(feedback).toMatch(/Pendiente de sincronización|localmente/i);
 
     // Verificar que el sync-status indica offline
+    await expect(page.getByTestId('sync-popover-trigger')).toContainText('Sin conexión');
+    await openSyncPopover(page);
     const syncStatus = page.locator('#sync-status');
     await expect(syncStatus).toBeVisible();
     await expect(syncStatus).toContainText('Sin conexión');
@@ -486,6 +509,8 @@ test.describe('Transición Offline -> Online - Sincronización automática', () 
     await page.waitForTimeout(5000);
 
     // Verificar que el estado ya no es offline
+    await expect(page.getByTestId('sync-popover-trigger')).not.toContainText('Sin conexión');
+    await openSyncPopover(page);
     const syncStatusAfter = page.locator('#sync-status');
     await expect(syncStatusAfter).not.toContainText('Sin conexión');
   });

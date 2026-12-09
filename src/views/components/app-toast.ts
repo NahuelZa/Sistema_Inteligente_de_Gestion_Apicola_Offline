@@ -10,7 +10,7 @@ import { TOAST_EVENT, type ToastDetail } from "../../utils";
  */
 @customElement("app-toast")
 export class AppToast extends LitElement {
-  @property({ type: String }) placement: WaToast["placement"] = "top-end";
+  @property({ type: String }) placement: WaToast["placement"] = "bottom-end";
 
   override createRenderRoot() {
     return this;

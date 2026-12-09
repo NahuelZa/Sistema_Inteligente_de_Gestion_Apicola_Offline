@@ -73,6 +73,7 @@ test("inspección registrada offline sobrevive a recarga y sincroniza una sola v
     const inspeccionCard = page.locator("inspeccion-card").filter({ hasText: notaInspeccion });
     await expect(inspeccionCard).toHaveCount(1);
     await expect(inspeccionCard).toContainText("Población: alta");
+    await page.getByTestId("sync-popover-trigger").click();
     await expect(page.locator("#sync-pending-badge")).toBeVisible({ timeout: 10_000 });
 
     // Recargar todavía offline y comprobar que Firestore conserva el documento local.
@@ -80,6 +81,7 @@ test("inspección registrada offline sobrevive a recarga y sincroniza una sola v
     await expect(page.getByTestId("nav-inspecciones")).toBeVisible({ timeout: 15_000 });
     const inspeccionTrasRecarga = page.locator("inspeccion-card").filter({ hasText: notaInspeccion });
     await expect(inspeccionTrasRecarga).toHaveCount(1, { timeout: 15_000 });
+    await page.getByTestId("sync-popover-trigger").click();
     await expect(page.locator("#sync-status")).toContainText(/sin conexión/i);
     await expect(page.locator("#sync-pending-badge")).toBeVisible({ timeout: 10_000 });
 

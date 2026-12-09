@@ -265,7 +265,7 @@ export class AppRouter extends LitElement {
                     </main>
                 </div>
             </div>
-            <app-toast placement="top-end"></app-toast>
+            <app-toast placement="bottom-end"></app-toast>
         `;
     }
 
