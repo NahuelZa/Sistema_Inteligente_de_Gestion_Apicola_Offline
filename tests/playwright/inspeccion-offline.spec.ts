@@ -56,8 +56,7 @@ test("inspección registrada offline sobrevive a recarga y sincroniza una sola v
     await page.toHaveURLPath("/inspeccion");
     await page.getByTestId("inspeccion-colmena").click();
     await page.getByRole("option", { name: `${numeroColmena} (${apiarioNombre})` }).click();
-    await page.getByTestId("inspeccion-poblacion").click();
-    await page.getByRole("option", { name: "Alta (Fuerte)" }).click();
+    await page.getByTestId("inspeccion-poblacion").getByRole("radio", { name: "Alta (Fuerte)" }).click();
     await page.getByTestId("inspeccion-notas").locator("textarea").fill(notaInspeccion);
 
     // La colmena ya está cargada y sincronizada; pasar a modo offline.

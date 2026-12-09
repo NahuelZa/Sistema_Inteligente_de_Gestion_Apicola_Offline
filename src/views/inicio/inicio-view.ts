@@ -134,12 +134,6 @@ export class InicioView extends LitElement {
         return email.split("@")[0] || "apicultor";
     }
 
-    private get fechaHoy(): string {
-        return new Date().toLocaleDateString("es-AR", {
-            weekday: "long", day: "numeric", month: "long", year: "numeric",
-        });
-    }
-
     private get cargando(): boolean {
         return !(this.inspeccionesListas && this.trasladosListos);
     }
@@ -170,10 +164,10 @@ export class InicioView extends LitElement {
     ) {
         return html`
             <button type="button" class="zi-stat" data-testid="stat-${id}" @click=${() => this.ir(ruta)}>
-                <span class="zi-stat__icono zi-stat__icono--${tono}">
-                    <wa-icon name=${icono}></wa-icon>
-                </span>
-                <span class="zi-stat__valor">${valor}</span>
+                <wa-avatar shape="rounded" class="zi-stat__icono zi-stat__icono--${tono}" label=${etiqueta}>
+                    <wa-icon slot="icon" name=${icono}></wa-icon>
+                </wa-avatar>
+                <wa-number-ticker class="zi-stat__valor" .value=${valor} duration="600" eager></wa-number-ticker>
                 <span class="zi-stat__etiqueta">${etiqueta}</span>
                 <span class="zi-stat__detalle">${detalle}</span>
             </button>
@@ -184,9 +178,13 @@ export class InicioView extends LitElement {
         const estado = a.estado ? ESTADOS[a.estado] : null;
         return html`
             <li class="zi-actividad" data-testid="actividad-${a.tipo}">
-                <span class="zi-actividad__icono zi-actividad__icono--${a.tipo}">
-                    <wa-icon name=${a.tipo === "inspeccion" ? "clipboard-check" : "truck"}></wa-icon>
-                </span>
+                <wa-avatar
+                    shape="circle"
+                    class="zi-actividad__icono zi-actividad__icono--${a.tipo}"
+                    label=${a.tipo === "inspeccion" ? "Inspección" : "Traslado"}
+                >
+                    <wa-icon slot="icon" name=${a.tipo === "inspeccion" ? "clipboard-check" : "truck"}></wa-icon>
+                </wa-avatar>
                 <div class="zi-actividad__info">
                     <div class="zi-actividad__titulo">${a.titulo}</div>
                     <div class="zi-actividad__detalle">${a.detalle}</div>
@@ -219,7 +217,15 @@ export class InicioView extends LitElement {
             <section class="zi-inicio" data-testid="inicio-view">
                 <div>
                     <h2 class="zi-inicio__titulo" data-testid="inicio-saludo">Bienvenido, ${this.nombreUsuario}</h2>
-                    <p class="zi-inicio__fecha">${this.fechaHoy}</p>
+                    <p class="zi-inicio__fecha">
+                        <wa-format-date
+                            lang="es-AR"
+                            weekday="long"
+                            day="numeric"
+                            month="long"
+                            year="numeric"
+                        ></wa-format-date>
+                    </p>
                 </div>
 
                 <div class="zi-stats">
@@ -251,14 +257,19 @@ export class InicioView extends LitElement {
                     </wa-button>
                 </div>
 
-                <section class="zi-panel">
-                    <h3 class="zi-panel__titulo">Últimas actividades</h3>
+                <wa-card class="zi-panel">
+                    <h3 slot="header" class="zi-panel__titulo">Últimas actividades</h3>
                     ${actividades.length === 0
             ? html`<p class="zi-sin-resultados" data-testid="inicio-sin-actividad">
                                 Todavía no hay actividad. Registrá tu primera inspección.
                             </p>`
-            : html`<ul class="zi-actividades">${actividades.map((a) => this.renderActividad(a))}</ul>`}
-                </section>
+            : html`<ul class="zi-actividades">
+                ${actividades.map((a, index) => html`
+                    ${index > 0 ? html`<li aria-hidden="true"><wa-divider style="--spacing: 0;"></wa-divider></li>` : nothing}
+                    ${this.renderActividad(a)}
+                `)}
+              </ul>`}
+                </wa-card>
 
                 <en-construccion banner titulo="Producción, tareas y reportes" icono="chart-column"></en-construccion>
             </section>

@@ -1,6 +1,5 @@
 import {html, LitElement, nothing} from "lit";
 import {Router} from "@lit-labs/router";
-import "@awesome.me/webawesome/dist/components/page/page.js";
 import "@awesome.me/webawesome/dist/components/icon/icon.js";
 import "@awesome.me/webawesome/dist/components/button/button.js";
 import {ROUTES, VIEWS, SECCIONES_PROXIMAMENTE, type ViewType} from "../constants";
@@ -15,6 +14,7 @@ import "./login/login-view";
 import "./components/sync-indicator";
 import "./components/en-construccion.ts";
 import "./components/app-nav";
+import "./components/app-toast";
 import "./inicio/inicio-view";
 import "./mas/mas-view";
 import "./listado/components/apiarios-listado";
@@ -264,6 +264,7 @@ export class AppRouter extends LitElement {
                     </main>
                 </div>
             </div>
+            <app-toast placement="top-end"></app-toast>
         `;
     }
 

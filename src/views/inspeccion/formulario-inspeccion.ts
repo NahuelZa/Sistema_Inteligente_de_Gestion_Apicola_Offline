@@ -55,6 +55,14 @@ export class FormularioInspeccion extends LitElement {
     this.colmenaId = (e.target as any).value ?? "";
   }
 
+  private limpiarColmena(): void {
+    this.colmenaId = "";
+    const select = this.querySelector<any>("#inspeccion-colmena");
+    if (select) {
+      select.value = "";
+    }
+  }
+
   private irASalud(): void {
     this.querySelector("#inspeccion-seccion-salud")
         ?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -178,10 +186,18 @@ export class FormularioInspeccion extends LitElement {
 
       ${sel
         ? html`
-            <div class="zi-chip-colmena" data-testid="inspeccion-colmena-activa">
+            <wa-tag
+              variant="brand"
+              appearance="filled-outlined"
+              size="m"
+              with-remove
+              class="zi-chip-colmena"
+              data-testid="inspeccion-colmena-activa"
+              @wa-remove=${this.limpiarColmena}
+            >
               <wa-icon name="cube"></wa-icon>
-              <span><strong>${sel.numeroColmena}</strong> · ${this.getApiarioName(sel.apiarioId)}</span>
-            </div>`
+              <strong>${sel.numeroColmena}</strong> · ${this.getApiarioName(sel.apiarioId)}
+            </wa-tag>`
         : nothing}
 
       <div class="zi-tiles">
@@ -191,13 +207,13 @@ export class FormularioInspeccion extends LitElement {
         </button>
         <button type="button" class="zi-tile zi-tile--ok" data-testid="tile-voz"
                 @click=${() => this.mostrarProximamente("Nota de voz", "microphone")}>
-          <span class="zi-tile__soon">Próximamente</span>
+          <wa-badge class="zi-tile__soon" variant="neutral" appearance="filled" pill size="s">Próximamente</wa-badge>
           <wa-icon name="microphone"></wa-icon>
           <span>Agregar nota de voz</span>
         </button>
         <button type="button" class="zi-tile zi-tile--info" data-testid="tile-foto"
                 @click=${() => this.mostrarProximamente("Fotos de la inspección", "camera")}>
-          <span class="zi-tile__soon">Próximamente</span>
+          <wa-badge class="zi-tile__soon" variant="neutral" appearance="filled" pill size="s">Próximamente</wa-badge>
           <wa-icon name="camera"></wa-icon>
           <span>Agregar foto</span>
         </button>
@@ -211,123 +227,132 @@ export class FormularioInspeccion extends LitElement {
         ? html`<en-construccion banner titulo=${this.proximamente.titulo} icono=${this.proximamente.icono}></en-construccion>`
         : nothing}
 
-      <div class="zi-form zi-form--card">
-        <h2 class="zi-form__section">Datos de la inspección</h2>
+      <wa-card class="zi-form-card">
+        <h2 slot="header" class="zi-form__section">Datos de la inspección</h2>
+        <div class="zi-form">
+          <div class="form-group">
+            <wa-select
+              id="inspeccion-colmena"
+              data-testid="inspeccion-colmena"
+              name="colmenaId"
+              placeholder="Seleccione la colmena a revisar"
+              required
+              with-clear
+              size="medium"
+              @change=${this.handleColmenaChange}
+            >
+              <span slot="label" class="field-label">Colmena a inspeccionar</span>
+              ${this.colmenas.map(
+          (c) => html`<wa-option value=${c.id}>
+                  ${c.numeroColmena} (${this.getApiarioName(c.apiarioId)})
+                </wa-option>`
+      )}
+            </wa-select>
+          </div>
 
-        <div class="form-group">
-          <wa-select
-            id="inspeccion-colmena"
-            data-testid="inspeccion-colmena"
-            name="colmenaId"
-            placeholder="Seleccione la colmena a revisar"
-            required
-            with-clear
-            size="medium"
-            @change=${this.handleColmenaChange}
-          >
-            <span slot="label" class="field-label">Colmena a inspeccionar</span>
-            ${this.colmenas.map(
-        (c) => html`<wa-option value=${c.id}>
-                ${c.numeroColmena} (${this.getApiarioName(c.apiarioId)})
-              </wa-option>`
-    )}
-          </wa-select>
+          <div class="form-group">
+            <wa-input
+              id="inspeccion-fecha"
+              data-testid="inspeccion-fecha"
+              name="fecha"
+              type="date"
+              label="Fecha de la inspección"
+              value=${this.today}
+              size="medium"
+              required
+            ></wa-input>
+          </div>
+
+          <div class="form-group">
+            <wa-radio-group
+              id="inspeccion-poblacion"
+              data-testid="inspeccion-poblacion"
+              name="poblacion"
+              orientation="horizontal"
+              value="media"
+              size="m"
+              required
+            >
+              <span slot="label" class="field-label">Nivel de Población</span>
+              <wa-radio appearance="button" value="baja">Baja</wa-radio>
+              <wa-radio appearance="button" value="media">Media (Normal)</wa-radio>
+              <wa-radio appearance="button" value="alta">Alta (Fuerte)</wa-radio>
+            </wa-radio-group>
+          </div>
+
+          <wa-checkbox-group size="l">
+            <span slot="label" class="field-label">Observaciones de cría</span>
+            <wa-checkbox id="inspeccion-reina" data-testid="inspeccion-reina" name="reinaVista">
+              <span class="zi-form__check-label">
+                <wa-icon name="crown"></wa-icon> Reina vista
+              </span>
+            </wa-checkbox>
+            <wa-checkbox id="inspeccion-postura" data-testid="inspeccion-postura" name="tienePostura">
+              <span class="zi-form__check-label">
+                <wa-icon name="egg"></wa-icon> Tiene postura / Cría presente
+              </span>
+            </wa-checkbox>
+          </wa-checkbox-group>
         </div>
+      </wa-card>
 
-        <div class="form-group">
-          <wa-input
-            id="inspeccion-fecha"
-            data-testid="inspeccion-fecha"
-            name="fecha"
-            type="date"
-            label="Fecha de la inspección"
-            value=${this.today}
-            size="medium"
-            required
-          ></wa-input>
+      <wa-card class="zi-form-card" id="inspeccion-seccion-salud">
+        <h2 slot="header" class="zi-form__section">Salud y observaciones</h2>
+        <div class="zi-form">
+          <div class="form-group">
+            <wa-radio-group
+              id="inspeccion-sanidad"
+              data-testid="inspeccion-sanidad"
+              name="estadoSanitario"
+              orientation="horizontal"
+              value="bueno"
+              size="m"
+              required
+            >
+              <span slot="label" class="field-label">Estado Sanitario General</span>
+              <wa-radio appearance="button" value="bueno">Bueno</wa-radio>
+              <wa-radio appearance="button" value="alerta">Alerta</wa-radio>
+              <wa-radio appearance="button" value="enferma">Enferma</wa-radio>
+            </wa-radio-group>
+          </div>
+
+          <div class="form-group">
+            <wa-input
+              id="inspeccion-enfermedades"
+              data-testid="inspeccion-enfermedades"
+              name="enfermedadesDetectadas"
+              placeholder="Ej: Varroa, Loque americana, etc."
+              with-clear
+              size="medium"
+              ?disabled=${this.noEvaluado}
+            >
+              <span slot="label" class="field-label">Enfermedades o plagas (opcional)</span>
+            </wa-input>
+            <wa-checkbox
+              id="inspeccion-no-evaluado"
+              data-testid="inspeccion-no-evaluado"
+              name="noEvaluado"
+              size="medium"
+              style="margin-top: var(--wa-space-xs);"
+              @change=${(e: Event) => { this.noEvaluado = !!(e.target as any).checked; }}
+            >
+              No evalué enfermedades en esta visita
+            </wa-checkbox>
+          </div>
+
+          <div class="form-group">
+            <wa-textarea
+              id="inspeccion-notas"
+              data-testid="inspeccion-notas"
+              name="notas"
+              label="Notas y observaciones de campo"
+              placeholder="Escribí las observaciones sanitarias o de manejo..."
+              rows="3"
+              size="medium"
+            ></wa-textarea>
+          </div>
         </div>
-
-        <div class="form-group">
-          <wa-select
-            id="inspeccion-poblacion"
-            data-testid="inspeccion-poblacion"
-            name="poblacion"
-            value="media"
-            size="medium"
-            required
-          >
-            <span slot="label" class="field-label">Nivel de Población</span>
-            <wa-option value="baja">Baja</wa-option>
-            <wa-option value="media">Media (Normal)</wa-option>
-            <wa-option value="alta">Alta (Fuerte)</wa-option>
-          </wa-select>
-        </div>
-
-        <div class="zi-form__checks">
-          <wa-checkbox id="inspeccion-reina" data-testid="inspeccion-reina" name="reinaVista" size="large">
-            <span class="zi-form__check-label">👑 Reina vista</span>
-          </wa-checkbox>
-          <wa-checkbox id="inspeccion-postura" data-testid="inspeccion-postura" name="tienePostura" size="large">
-            <span class="zi-form__check-label">🥚 Tiene postura / Cría presente</span>
-          </wa-checkbox>
-        </div>
-      </div>
-
-      <div class="zi-form zi-form--card" id="inspeccion-seccion-salud">
-        <h2 class="zi-form__section">Salud y observaciones</h2>
-
-        <div class="form-group">
-          <wa-select
-            id="inspeccion-sanidad"
-            data-testid="inspeccion-sanidad"
-            name="estadoSanitario"
-            value="bueno"
-            size="medium"
-            required
-          >
-            <span slot="label" class="field-label">Estado Sanitario General</span>
-            <wa-option value="bueno">Bueno / Saludable</wa-option>
-            <wa-option value="alerta">Alerta / Observación</wa-option>
-            <wa-option value="enferma">Enferma / Tratamiento Requerido</wa-option>
-          </wa-select>
-        </div>
-
-        <div class="form-group">
-          <wa-input
-            id="inspeccion-enfermedades"
-            data-testid="inspeccion-enfermedades"
-            name="enfermedadesDetectadas"
-            placeholder="Ej: Varroa, Loque americana, etc."
-            with-clear
-            size="medium"
-            ?disabled=${this.noEvaluado}
-          >
-            <span slot="label" class="field-label">Enfermedades o plagas (opcional)</span>
-          </wa-input>
-          <wa-checkbox
-            id="inspeccion-no-evaluado"
-            data-testid="inspeccion-no-evaluado"
-            name="noEvaluado"
-            size="medium"
-            style="margin-top: var(--wa-space-xs);"
-            @change=${(e: Event) => { this.noEvaluado = !!(e.target as any).checked; }}
-          >
-            No evalué enfermedades en esta visita
-          </wa-checkbox>
-        </div>
-
-        <div class="form-group">
-          <wa-textarea
-            id="inspeccion-notas"
-            data-testid="inspeccion-notas"
-            name="notas"
-            label="Notas y observaciones de campo"
-            placeholder="Escribí las observaciones sanitarias o de manejo..."
-            rows="3"
-            size="medium"
-          ></wa-textarea>
-        </div>
-      </div>
+      </wa-card>
 
       <div id="inspeccion-feedback" data-testid="inspeccion-feedback" class="feedback-container" aria-live="polite">
         ${this.feedback.render()}

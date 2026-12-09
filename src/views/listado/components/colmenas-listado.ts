@@ -6,6 +6,7 @@ import {colmenaService, apiarioService} from "../../../services";
 import {ROUTES} from "../../../constants";
 import {dispatchNavigate} from "../../../utils";
 import {FeedbackController, FirestoreController} from "../../../controllers";
+import "../../components/app-confirm-dialog";
 import "./listado-toolbar";
 import "./listado-empty";
 
@@ -19,10 +20,11 @@ export class ColmenasListado extends LitElement {
 
   @property({type: String, attribute: "apiario-id"}) apiarioId = "";
 
-  private feedback = new FeedbackController(this);
+  private feedback = new FeedbackController(this, { mode: "toast" });
   private task: FirestoreController<Colmena> | null = null;
   @state() private apiarios: ModeloBase[] = [];
   @state() private deletingId: string | null = null;
+  @state() private colmenaPendiente: ColmenaModel | null = null;
   @state() private busqueda = "";
   @state() private filtro: FiltroColmenas = "activas";
 
@@ -60,14 +62,18 @@ export class ColmenasListado extends LitElement {
     this.task?.loadDocuments();
   }
 
-  private async handleDelete(colmena: ModeloBase): Promise<void> {
-    const c = colmena as ColmenaModel;
-    const confirmAction = window.confirm(
-        !c.esActivo()
-            ? `¿Estás seguro de reactivar la colmena "${c.numeroColmena}"?`
-            : `¿Estás seguro de dar de baja la colmena "${c.numeroColmena}"? Las inspecciones históricas se preservarán.`
-    );
-    if (!confirmAction) return;
+  private handleDelete(colmena: ModeloBase): void {
+    this.colmenaPendiente = colmena as ColmenaModel;
+  }
+
+  private handleCancelDelete(): void {
+    this.colmenaPendiente = null;
+  }
+
+  private async handleConfirmDelete(): Promise<void> {
+    const c = this.colmenaPendiente;
+    if (!c) return;
+    this.colmenaPendiente = null;
 
     try {
       this.deletingId = c.id;
@@ -124,15 +130,14 @@ export class ColmenasListado extends LitElement {
 
   private renderChip(valor: FiltroColmenas, etiqueta: string, cantidad: number) {
     return html`
-      <button
-        type="button"
-        class="zi-chip"
+      <wa-radio
+        appearance="button"
+        value=${valor}
         data-testid="filtro-${valor}"
-        aria-pressed=${this.filtro === valor ? "true" : "false"}
-        @click=${() => { this.filtro = valor; }}
       >
-        ${etiqueta} <span class="zi-chip__n">${cantidad}</span>
-      </button>
+        ${etiqueta}
+        <wa-badge variant="neutral" appearance="filled" pill size="s">${cantidad}</wa-badge>
+      </wa-radio>
     `;
   }
 
@@ -226,30 +231,32 @@ export class ColmenasListado extends LitElement {
 
             ${apiario
               ? html`
-                <div class="zi-apiario-resumen" data-testid="apiario-contexto">
-                  <div class="zi-item__info">
-                    <div class="zi-item__titulo">
-                      <strong>${apiario.nombre}</strong>
-                      ${!apiario.esActivo()
-                        ? html`<wa-badge variant="danger" appearance="accent" size="small">Inactivo</wa-badge>`
-                        : nothing}
+                <wa-card class="zi-apiario-resumen" data-testid="apiario-contexto">
+                  <div class="zi-apiario-resumen__inner">
+                    <div class="zi-item__info">
+                      <div class="zi-item__titulo">
+                        <strong>${apiario.nombre}</strong>
+                        ${!apiario.esActivo()
+                          ? html`<wa-badge variant="danger" appearance="accent" size="small">Inactivo</wa-badge>`
+                          : nothing}
+                      </div>
+                      <div class="zi-item__meta">
+                        <wa-icon name="location-dot"></wa-icon>
+                        <span>${apiario.ubicacion || "Sin ubicación"}</span>
+                      </div>
                     </div>
-                    <div class="zi-item__meta">
-                      <wa-icon name="location-dot"></wa-icon>
-                      <span>${apiario.ubicacion || "Sin ubicación"}</span>
-                    </div>
+                    <wa-button
+                      data-testid="btn-volver-apiarios"
+                      variant="neutral"
+                      appearance="outlined"
+                      size="small"
+                      @click=${() => dispatchNavigate(this, ROUTES.LISTADO_APIARIOS)}
+                    >
+                      <wa-icon slot="start" name="arrow-left"></wa-icon>
+                      Ir a apiarios
+                    </wa-button>
                   </div>
-                  <wa-button
-                    data-testid="btn-volver-apiarios"
-                    variant="neutral"
-                    appearance="outlined"
-                    size="small"
-                    @click=${() => dispatchNavigate(this, ROUTES.LISTADO_APIARIOS)}
-                  >
-                    <wa-icon slot="start" name="arrow-left"></wa-icon>
-                    Ir a apiarios
-                  </wa-button>
-                </div>`
+                </wa-card>`
               : nothing}
 
             ${itemsEnAlcance.length === 0
@@ -263,11 +270,20 @@ export class ColmenasListado extends LitElement {
                   @listado-create=${this.handleCreate}
                 ></listado-empty>`
               : html`
-                <div class="zi-chips" role="group" aria-label="Filtrar colmenas">
+                <wa-radio-group
+                  class="zi-chips"
+                  orientation="horizontal"
+                  size="s"
+                  aria-label="Filtrar colmenas"
+                  .value=${this.filtro}
+                  @change=${(e: Event) => {
+                    this.filtro = (e.target as HTMLElement & { value: FiltroColmenas }).value;
+                  }}
+                >
                   ${this.renderChip("todas", "Todas", itemsEnAlcance.length)}
                   ${this.renderChip("activas", "Activas", activas)}
                   ${this.renderChip("inactivas", "Inactivas", itemsEnAlcance.length - activas)}
-                </div>
+                </wa-radio-group>
 
                 ${filtrados.length === 0
                   ? html`<p class="zi-sin-resultados" data-testid="colmenas-sin-resultados">
@@ -277,6 +293,19 @@ export class ColmenasListado extends LitElement {
           `;
         },
       })}
+      <app-confirm-dialog
+        ?open=${Boolean(this.colmenaPendiente)}
+        label=${this.colmenaPendiente && !this.colmenaPendiente.esActivo() ? "Reactivar colmena" : "Inactivar colmena"}
+        message=${this.colmenaPendiente
+          ? (!this.colmenaPendiente.esActivo()
+            ? `¿Estás seguro de reactivar la colmena "${this.colmenaPendiente.numeroColmena}"?`
+            : `¿Estás seguro de dar de baja la colmena "${this.colmenaPendiente.numeroColmena}"? Las inspecciones históricas se preservarán.`)
+          : ""}
+        confirm-label=${this.colmenaPendiente && !this.colmenaPendiente.esActivo() ? "Reactivar" : "Inactivar"}
+        confirm-variant=${this.colmenaPendiente && !this.colmenaPendiente.esActivo() ? "brand" : "danger"}
+        @confirm=${this.handleConfirmDelete}
+        @cancel=${this.handleCancelDelete}
+      ></app-confirm-dialog>
     `;
   }
 }

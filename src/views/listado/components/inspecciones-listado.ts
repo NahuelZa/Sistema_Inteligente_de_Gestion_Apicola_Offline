@@ -8,6 +8,7 @@ import {dispatchNavigate} from "../../../utils";
 import {FeedbackController, FirestoreController, ListadoController} from "../../../controllers";
 import "./listado-layout";
 import type {ListadoLayoutConfig} from "./listado-layout";
+import "../../components/app-prompt-dialog";
 
 /**
  * Componente para listar y gestionar inspecciones.
@@ -15,12 +16,13 @@ import type {ListadoLayoutConfig} from "./listado-layout";
 @customElement("inspecciones-listado")
 export class InspeccionesListado extends LitElement {
 
-  private feedback = new FeedbackController(this);
+  private feedback = new FeedbackController(this, { mode: "toast" });
   private task: FirestoreController<Inspeccion> | null = null;
   private listado = new ListadoController(this);
   @state() private colmenas: ModeloBase[] = [];
   @state() private apiarios: ModeloBase[] = [];
   @state() private deletingId: string | null = null;
+  @state() private inspeccionPendiente: ModeloBase | null = null;
 
   private readonly layoutConfig: ListadoLayoutConfig = {
     emptyIcon: "clipboard-check",
@@ -66,6 +68,21 @@ export class InspeccionesListado extends LitElement {
     this.listado.toggleInactive(e.detail.showInactive);
   }
 
+  private handleRequestAnular(inspeccion: ModeloBase): void {
+    this.inspeccionPendiente = inspeccion;
+  }
+
+  private handleCancelAnular(): void {
+    this.inspeccionPendiente = null;
+  }
+
+  private async handleConfirmAnular(e: CustomEvent<{ value: string }>): Promise<void> {
+    const inspeccion = this.inspeccionPendiente;
+    if (!inspeccion) return;
+    this.inspeccionPendiente = null;
+    await this.handleAnularInspeccion(inspeccion, e.detail.value);
+  }
+
   private async handleAnularInspeccion(inspeccion: ModeloBase, motivo: string): Promise<void> {
     try {
       this.deletingId = inspeccion.id;
@@ -88,7 +105,7 @@ export class InspeccionesListado extends LitElement {
         .colmenas=${this.colmenas}
         .apiarios=${this.apiarios}
         .deleting=${deleting}
-        @anular=${(e: CustomEvent) => this.handleAnularInspeccion(e.detail.inspeccion, e.detail.motivo)}
+        @anular=${(e: CustomEvent) => this.handleRequestAnular(e.detail.inspeccion)}
       ></inspeccion-card>
     `;
   };
@@ -127,6 +144,16 @@ export class InspeccionesListado extends LitElement {
           `;
         },
       })}
+      <app-prompt-dialog
+        ?open=${Boolean(this.inspeccionPendiente)}
+        label="Anular inspección"
+        field-label="Motivo de la anulación"
+        placeholder="Escribí el motivo de la anulación..."
+        confirm-label="Anular"
+        confirm-variant="danger"
+        @confirm=${this.handleConfirmAnular}
+        @cancel=${this.handleCancelAnular}
+      ></app-prompt-dialog>
     `;
   }
 }

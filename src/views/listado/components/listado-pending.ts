@@ -1,9 +1,10 @@
 import {html, LitElement} from "lit";
 import {customElement, property} from "lit/decorators.js";
-import "@awesome.me/webawesome/dist/components/spinner/spinner.js";
+import "@awesome.me/webawesome/dist/components/card/card.js";
+import "@awesome.me/webawesome/dist/components/skeleton/skeleton.js";
 
 /**
- * Componente que muestra un estado de carga (pending) con spinner y texto.
+ * Componente que muestra un estado de carga (pending) con tarjetas skeleton y texto.
  *
  * @attribute loading-text - Texto mostrado mientras se cargan los datos.
  */
@@ -16,11 +17,34 @@ export class ListadoPending extends LitElement {
     return this;
   }
 
+  private renderSkeletonCard() {
+    return html`
+      <wa-card class="zi-skeleton-card">
+        <div class="zi-skeleton-card__row">
+          <wa-skeleton effect="sheen" class="zi-skeleton-avatar"></wa-skeleton>
+          <div class="wa-stack wa-gap-xs zi-skeleton-card__lines">
+            <wa-skeleton effect="sheen" class="zi-skeleton-line--medium"></wa-skeleton>
+            <wa-skeleton effect="sheen" class="zi-skeleton-line--long"></wa-skeleton>
+            <wa-skeleton effect="sheen" class="zi-skeleton-line--short"></wa-skeleton>
+          </div>
+        </div>
+        <div slot="footer" class="wa-cluster wa-gap-xs">
+          <wa-skeleton effect="sheen" class="zi-skeleton-btn"></wa-skeleton>
+          <wa-skeleton effect="sheen" class="zi-skeleton-btn"></wa-skeleton>
+        </div>
+      </wa-card>
+    `;
+  }
+
   override render() {
     return html`
-      <div class="wa-stack wa-align-items-center wa-gap-m" style="padding: var(--wa-space-2xl) var(--wa-space-l);">
-        <wa-spinner style="font-size: 2.5rem; --indicator-color: var(--wa-color-brand);"></wa-spinner>
-        <span class="wa-body-s wa-color-text-quiet">${this.loadingText}</span>
+      <div role="status" aria-label=${this.loadingText} class="wa-stack wa-gap-m">
+        <div class="zi-grid">
+          ${this.renderSkeletonCard()}
+          ${this.renderSkeletonCard()}
+          ${this.renderSkeletonCard()}
+        </div>
+        <span class="wa-body-s wa-color-text-quiet wa-text-center">${this.loadingText}</span>
       </div>
     `;
   }

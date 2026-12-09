@@ -99,8 +99,7 @@ async function fillInspeccionForm(page: any, notas?: string) {
 
   await page.getByTestId('inspeccion-colmena').click();
   await page.getByRole('option').first().click();
-  await page.getByTestId('inspeccion-poblacion').click();
-  await page.getByRole('option', { name: 'Media' }).click();
+  await page.getByTestId('inspeccion-poblacion').getByRole('radio', { name: /Media/ }).click();
   await page.getByTestId('inspeccion-reina').click();
   await page.getByTestId('inspeccion-notas').locator('textarea').fill(notas || 'Inspección de prueba');
 }

@@ -2,6 +2,7 @@ import {html, LitElement, nothing} from "lit";
 import {customElement, state} from "lit/decorators.js";
 import {ROUTES} from "../../../constants";
 import {dispatchNavigate} from "../../../utils";
+import "../../components/app-confirm-dialog";
 import {FeedbackController, FirestoreController, ListadoController} from "../../../controllers";
 import type {ListadoLayoutConfig} from "./listado-layout";
 import type {ModeloBase} from "../../../models";
@@ -14,10 +15,11 @@ import {ApiarioModel, ColmenaModel, type Apiario} from "../../../models";
 @customElement("apiarios-listado")
 export class ApiariosListado extends LitElement {
 
-    private feedback = new FeedbackController(this);
+    private feedback = new FeedbackController(this, { mode: "toast" });
     private task: FirestoreController<Apiario> | null = null;
     private listado = new ListadoController(this);
     @state() private deletingId: string | null = null;
+    @state() private apiarioPendiente: ApiarioModel | null = null;
     @state() private colmenas: ModeloBase[] = [];
     @state() private busqueda = "";
 
@@ -80,26 +82,30 @@ export class ApiariosListado extends LitElement {
         this.listado.toggleInactive(e.detail.showInactive);
     }
 
-    private async handleDelete(apiario: ModeloBase): Promise<void> {
-        const a = apiario as ApiarioModel;
-        const confirmAction = window.confirm(
-            !a.esActivo()
-                ? `¿Estás seguro de reactivar el apiario "${a.nombre}"?`
-                : `¿Estás seguro de dar de baja el apiario "${a.nombre}"? Las colmenas e inspecciones asociadas se preservarán.`
-        );
-        if (!confirmAction) return;
+    private handleDelete(apiario: ModeloBase): void {
+        this.apiarioPendiente = apiario as ApiarioModel;
+    }
+
+    private handleCancelDelete(): void {
+        this.apiarioPendiente = null;
+    }
+
+    private async handleConfirmDelete(): Promise<void> {
+        const apiario = this.apiarioPendiente;
+        if (!apiario) return;
+        this.apiarioPendiente = null;
 
         try {
-            this.deletingId = a.id;
-            const esReactivacion = !a.esActivo();
+            this.deletingId = apiario.id;
+            const esReactivacion = !apiario.esActivo();
             if (esReactivacion) {
-                await apiarioService.reactivar(a.id);
+                await apiarioService.reactivar(apiario.id);
             } else {
-                await apiarioService.inactivar(a.id);
+                await apiarioService.inactivar(apiario.id);
             }
             await this.task!.loadDocuments();
             this.feedback.show(
-                `Apiario "${a.nombre}" ${esReactivacion ? 'reactivado' : 'dado de baja'} correctamente.`,
+                `Apiario "${apiario.nombre}" ${esReactivacion ? 'reactivado' : 'dado de baja'} correctamente.`,
                 "success"
             );
         } catch (error) {
@@ -186,6 +192,19 @@ export class ApiariosListado extends LitElement {
                     `;
                 },
             })}
+            <app-confirm-dialog
+                ?open=${Boolean(this.apiarioPendiente)}
+                label=${this.apiarioPendiente && !this.apiarioPendiente.esActivo() ? "Reactivar apiario" : "Inactivar apiario"}
+                message=${this.apiarioPendiente
+                    ? (!this.apiarioPendiente.esActivo()
+                        ? `¿Estás seguro de reactivar el apiario "${this.apiarioPendiente.nombre}"?`
+                        : `¿Estás seguro de dar de baja el apiario "${this.apiarioPendiente.nombre}"? Las colmenas e inspecciones asociadas se preservarán.`)
+                    : ""}
+                confirm-label=${this.apiarioPendiente && !this.apiarioPendiente.esActivo() ? "Reactivar" : "Inactivar"}
+                confirm-variant=${this.apiarioPendiente && !this.apiarioPendiente.esActivo() ? "brand" : "danger"}
+                @confirm=${this.handleConfirmDelete}
+                @cancel=${this.handleCancelDelete}
+            ></app-confirm-dialog>
         `;
     }
 }

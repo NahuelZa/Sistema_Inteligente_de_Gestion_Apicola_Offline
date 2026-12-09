@@ -45,44 +45,46 @@ export class ApiarioCard extends LitElement {
         const n = this.colmenasCount;
 
         return html`
-            <article
-                    class="zi-item ${inactivo ? "zi-item--inactivo" : ""}"
+            <wa-card
+                    class="zi-item-card ${inactivo ? "zi-item--inactivo" : ""}"
                     id="card-apiario-${a.id}"
                     data-testid="card-apiario"
             >
-                <div class="zi-item__thumb">
-                    <wa-icon name="cubes-stacked"></wa-icon>
-                </div>
+                <div class="zi-item-card__row">
+                    <wa-avatar shape="rounded" class="zi-item__thumb" label="Apiario">
+                        <wa-icon slot="icon" name="cubes-stacked"></wa-icon>
+                    </wa-avatar>
 
-                <div class="zi-item__info">
-                    <div class="zi-item__titulo">
-                        <strong>${a.nombre}</strong>
-                        ${inactivo
-                                ? html`<wa-badge variant="danger" appearance="accent" size="small">Inactivo</wa-badge>`
+                    <div class="zi-item__info">
+                        <div class="zi-item__titulo">
+                            <strong>${a.nombre}</strong>
+                            ${inactivo
+                                    ? html`<wa-badge variant="danger" appearance="accent" size="small">Inactivo</wa-badge>`
+                                    : nothing}
+                        </div>
+                        <div class="zi-item__meta">
+                            <wa-icon name="location-dot"></wa-icon>
+                            <span>${a.ubicacion || "Sin ubicación"}</span>
+                        </div>
+                        <div class="zi-item__meta">
+                            <wa-icon name="cube"></wa-icon>
+                            <span>${n} ${n === 1 ? "colmena" : "colmenas"}</span>
+                        </div>
+                        ${a.notas
+                                ? html`
+                                <div class="zi-item__meta">
+                                    <wa-icon name="note-sticky"></wa-icon>
+                                    <span>${a.notas}</span>
+                                </div>`
                                 : nothing}
                     </div>
-                    <div class="zi-item__meta">
-                        <wa-icon name="location-dot"></wa-icon>
-                        <span>${a.ubicacion || "Sin ubicación"}</span>
+
+                    <div class="zi-item__side">
+                        <document-sync-status .documento=${this.apiario}></document-sync-status>
                     </div>
-                    <div class="zi-item__meta">
-                        <wa-icon name="cube"></wa-icon>
-                        <span>${n} ${n === 1 ? "colmena" : "colmenas"}</span>
-                    </div>
-                    ${a.notas
-                            ? html`
-                            <div class="zi-item__meta">
-                                <wa-icon name="note-sticky"></wa-icon>
-                                <span>${a.notas}</span>
-                            </div>`
-                            : nothing}
                 </div>
 
-                <div class="zi-item__side">
-                    <document-sync-status .documento=${this.apiario}></document-sync-status>
-                </div>
-
-                <div class="zi-item__acciones">
+                <div slot="footer" class="wa-cluster wa-gap-xs">
                     <wa-button
                             data-testid="apiario-ver-colmenas-btn"
                             size="small"
@@ -103,7 +105,7 @@ export class ApiarioCard extends LitElement {
                         ${inactivo ? "Activar" : "Inactivar"}
                     </wa-button>
                 </div>
-            </article>
+            </wa-card>
         `;
     }
 }

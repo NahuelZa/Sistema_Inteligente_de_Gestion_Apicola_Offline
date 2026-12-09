@@ -62,15 +62,6 @@ body,
   padding: 0;
   width: 100%;
 }
-
-wa-page::part(main-content) {
-  padding: 0;
-}
-
-wa-page {
-  min-height: 100vh;
-  width: 100%;
-}
 /* Header & View Switcher */
 .view-header {
   background-color: var(--wa-color-surface-lowered, #EAEBED);
@@ -137,12 +128,8 @@ en-construccion {
 }
 
 .zi-construccion__icono {
-  display: grid;
-  place-items: center;
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
-  background: var(--zi-brand-soft);
+  --size: 72px;
+  background-color: var(--zi-brand-soft);
   color: var(--zi-warn);
   font-size: 2rem;
 }
@@ -160,15 +147,7 @@ en-construccion {
 }
 
 .zi-construccion-banner {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-xs);
-  padding: var(--wa-space-xs) var(--wa-space-s);
-  border: 1px dashed var(--zi-warn);
-  border-radius: var(--zi-radius-m);
-  background: var(--zi-warn-soft);
-  color: #92400E;
-  font-size: 0.875rem;
+  border-style: dashed;
 }
 /* ===== Marco de la app ===== */
 .zi-shell {
@@ -540,16 +519,17 @@ listado-toolbar {
 }
 
 .zi-apiario-resumen {
+  display: block;
+  --spacing: var(--wa-space-s) var(--wa-space-m);
+  margin-bottom: var(--wa-space-m);
+}
+
+.zi-apiario-resumen__inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--wa-space-s);
-  padding: var(--wa-space-s) var(--wa-space-m);
-  margin-bottom: var(--wa-space-m);
-  background: var(--zi-surface);
-  border: 1px solid var(--zi-border);
-  border-radius: var(--zi-radius-m);
 }
 
 .zi-sin-resultados {
@@ -570,16 +550,16 @@ listado-toolbar {
   }
 }
 
-/* ===== Fila de ítem (apiarios y, más adelante, colmenas) ===== */
-.zi-item {
+/* ===== Fila de ítem (apiarios y colmenas) ===== */
+.zi-item-card {
+  display: block;
+  --spacing: var(--wa-space-m);
+}
+
+.zi-item-card__row {
   display: flex;
   align-items: center;
   gap: var(--wa-space-m);
-  padding: var(--wa-space-s) var(--wa-space-m);
-  background: var(--zi-surface);
-  border: 1px solid var(--zi-border);
-  border-radius: var(--zi-radius-l);
-  box-shadow: var(--zi-shadow);
 }
 
 .zi-item--inactivo {
@@ -587,12 +567,9 @@ listado-toolbar {
 }
 
 .zi-item__thumb {
-  flex: 0 0 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--zi-radius-m);
-  background: var(--zi-brand-soft);
+  flex-shrink: 0;
+  --size: 56px;
+  background-color: var(--zi-brand-soft);
   color: var(--zi-brand-strong);
   font-size: 1.5rem;
 }
@@ -632,61 +609,75 @@ listado-toolbar {
   align-items: flex-end;
   gap: var(--wa-space-2xs);
 }
+
+.zi-colmena-historial {
+  margin-top: var(--wa-space-s);
+  --spacing: var(--wa-space-xs);
+}
+
+/* ===== Skeleton de carga ===== */
+.zi-skeleton-card {
+  display: block;
+  --spacing: var(--wa-space-m);
+}
+
+.zi-skeleton-card__row {
+  display: flex;
+  align-items: center;
+  gap: var(--wa-space-m);
+}
+
+.zi-skeleton-avatar {
+  flex-shrink: 0;
+  width: 56px;
+  height: 56px;
+}
+
+.zi-skeleton-avatar::part(indicator) {
+  border-radius: var(--zi-radius-m);
+}
+
+.zi-skeleton-card__lines {
+  flex: 1;
+  min-width: 0;
+}
+
+.zi-skeleton-timeline {
+  padding: var(--wa-space-xs) 0;
+}
+
+.zi-skeleton-line--long {
+  width: 90%;
+  height: 0.875rem;
+}
+
+.zi-skeleton-line--medium {
+  width: 65%;
+  height: 0.875rem;
+}
+
+.zi-skeleton-line--short {
+  width: 45%;
+  height: 0.875rem;
+}
+
+.zi-skeleton-btn {
+  width: 110px;
+  height: 2rem;
+}
+
 /* ===== Filtros tipo "chip" ===== */
 .zi-chips {
-  display: flex;
-  gap: var(--wa-space-xs);
-  flex-wrap: wrap;
+  display: block;
   margin-bottom: var(--wa-space-m);
 }
 
-.zi-chip {
-  all: unset;
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 14px;
-  border: 1px solid var(--zi-border);
-  border-radius: 999px;
-  background: var(--zi-surface);
-  color: var(--zi-text-soft);
-  font-size: 0.85rem;
-  cursor: pointer;
-}
-
-.zi-chip[aria-pressed="true"] {
-  background: var(--zi-text);
-  border-color: var(--zi-text);
-  color: #fff;
-}
-
-.zi-chip:focus-visible {
-  outline: 2px solid var(--zi-brand);
-  outline-offset: 2px;
-}
-
-.zi-chip__n {
-  font-size: 0.75rem;
-  opacity: 0.7;
-}
-
-/* ===== Fila de ítem: filas completas (acciones y contenido expandido) ===== */
-.zi-item {
+.zi-chips::part(form-control-input) {
   flex-wrap: wrap;
 }
 
-.zi-item__acciones {
-  flex: 1 1 100%;
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wa-space-xs);
-  padding-top: var(--wa-space-xs);
-  border-top: 1px solid var(--zi-border);
-}
-
-.zi-item__extra {
-  flex: 1 1 100%;
+.zi-chips wa-radio[appearance="button"] wa-badge {
+  margin-inline-start: var(--wa-space-2xs);
 }
 
 /* Si una tarjeta expande el historial, no estira a la de al lado */
@@ -695,30 +686,21 @@ listado-toolbar {
 }
 
 /* ===== Formularios: tarjeta y secciones ===== */
-.zi-form--card {
-  background: var(--zi-surface);
-  border: 1px solid var(--zi-border);
-  border-radius: var(--zi-radius-l);
-  box-shadow: var(--zi-shadow);
-  padding: var(--wa-space-l);
+.zi-form-card {
+  display: block;
+  --spacing: var(--wa-space-l);
 }
 
 .zi-form__section {
   margin: 0;
-  padding-bottom: var(--wa-space-xs);
-  border-bottom: 1px solid var(--zi-border);
   font-size: 1rem;
   font-weight: 700;
 }
 
-.zi-form__checks {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-s);
-  padding: var(--wa-space-2xs) 0;
-}
-
 .zi-form__check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--wa-space-2xs);
   font-weight: 500;
   font-size: 1.05rem;
 }
@@ -730,14 +712,7 @@ listado-toolbar {
 
 /* ===== Inspección: colmena elegida y botones grandes ===== */
 .zi-chip-colmena {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-xs);
-  padding: var(--wa-space-xs) var(--wa-space-s);
-  border: 1px solid var(--zi-border);
-  border-radius: var(--zi-radius-m);
-  background: var(--zi-surface);
-  font-size: 0.9rem;
+  align-self: flex-start;
 }
 
 .zi-tiles {
@@ -782,11 +757,6 @@ listado-toolbar {
   position: absolute;
   top: 8px;
   right: 8px;
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
-  font-size: 0.65rem;
-  font-weight: 600;
 }
 /* ===== Inicio ===== */
 inicio-view {
@@ -853,19 +823,15 @@ inicio-view {
 }
 
 .zi-stat__icono {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
+  --size: 40px;
   margin-bottom: var(--wa-space-2xs);
-  border-radius: var(--zi-radius-m);
   font-size: 1.25rem;
 }
 
-.zi-stat__icono--brand { background: var(--zi-brand-soft); color: #92400E; }
-.zi-stat__icono--ok    { background: var(--zi-ok-soft);    color: #166534; }
-.zi-stat__icono--info  { background: var(--zi-info-soft);  color: #1E40AF; }
-.zi-stat__icono--warn  { background: var(--zi-warn-soft);  color: #92400E; }
+.zi-stat__icono--brand { background-color: var(--zi-brand-soft); color: #92400E; }
+.zi-stat__icono--ok    { background-color: var(--zi-ok-soft);    color: #166534; }
+.zi-stat__icono--info  { background-color: var(--zi-info-soft);  color: #1E40AF; }
+.zi-stat__icono--warn  { background-color: var(--zi-warn-soft);  color: #92400E; }
 
 .zi-stat__valor {
   font-size: 1.75rem;
@@ -885,171 +851,12 @@ inicio-view {
 
 /* Panel de últimas actividades */
 .zi-panel {
-  padding: var(--wa-space-m);
-  background: var(--zi-surface);
-  border: 1px solid var(--zi-border);
-  border-radius: var(--zi-radius-l);
-  box-shadow: var(--zi-shadow);
-}
-
-.zi-panel__titulo {
-  margin: 0 0 var(--wa-space-xs);
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.zi-actividades {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.zi-actividad {
-  display: flex;
-  align-items: center;
-  gap: var(--wa-space-m);
-  padding: var(--wa-space-s) 0;
-  border-top: 1px solid var(--zi-border);
-}
-
-.zi-actividad:first-child {
-  border-top: 0;
-}
-
-.zi-actividad__icono {
-  flex: 0 0 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  font-size: 1.1rem;
-}
-
-.zi-actividad__icono--inspeccion { background: var(--zi-brand-soft); color: #92400E; }
-.zi-actividad__icono--traslado   { background: var(--zi-info-soft);  color: #1E40AF; }
-
-.zi-actividad__info {
-  flex: 1;
-  min-width: 0;
-}
-
-.zi-actividad__titulo {
-  font-weight: 600;
-  font-size: 0.95rem;
-}
-
-.zi-actividad__detalle {
-  font-size: 0.8rem;
-  color: var(--zi-text-soft);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}/* ===== Inicio ===== */
-inicio-view {
   display: block;
-  width: 100%;
-  max-width: 960px;
-  margin: 0 auto;
-}
-
-.zi-inicio {
-  display: flex;
-  flex-direction: column;
-  gap: var(--wa-space-l);
-}
-
-.zi-inicio__titulo {
-  margin: 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.zi-inicio__fecha {
-  margin: 2px 0 0;
-  color: var(--zi-text-soft);
-  text-transform: capitalize;
-}
-
-.zi-inicio__acciones {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--wa-space-s);
-}
-
-/* Tarjetas de contadores */
-.zi-stats {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--wa-space-m);
-}
-
-@media (min-width: 900px) {
-  .zi-stats {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.zi-stat {
-  all: unset;
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--wa-space-m);
-  background: var(--zi-surface);
-  border: 1px solid var(--zi-border);
-  border-radius: var(--zi-radius-l);
-  box-shadow: var(--zi-shadow);
-  cursor: pointer;
-}
-
-.zi-stat:focus-visible {
-  outline: 2px solid var(--zi-brand);
-  outline-offset: 2px;
-}
-
-.zi-stat__icono {
-  display: grid;
-  place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: var(--wa-space-2xs);
-  border-radius: var(--zi-radius-m);
-  font-size: 1.25rem;
-}
-
-.zi-stat__icono--brand { background: var(--zi-brand-soft); color: #92400E; }
-.zi-stat__icono--ok    { background: var(--zi-ok-soft);    color: #166534; }
-.zi-stat__icono--info  { background: var(--zi-info-soft);  color: #1E40AF; }
-.zi-stat__icono--warn  { background: var(--zi-warn-soft);  color: #92400E; }
-
-.zi-stat__valor {
-  font-size: 1.75rem;
-  font-weight: 800;
-  line-height: 1.1;
-}
-
-.zi-stat__etiqueta {
-  font-size: 0.85rem;
-  font-weight: 600;
-}
-
-.zi-stat__detalle {
-  font-size: 0.75rem;
-  color: var(--zi-text-soft);
-}
-
-/* Panel de últimas actividades */
-.zi-panel {
-  padding: var(--wa-space-m);
-  background: var(--zi-surface);
-  border: 1px solid var(--zi-border);
-  border-radius: var(--zi-radius-l);
-  box-shadow: var(--zi-shadow);
+  --spacing: var(--wa-space-m);
 }
 
 .zi-panel__titulo {
-  margin: 0 0 var(--wa-space-xs);
+  margin: 0;
   font-size: 1rem;
   font-weight: 700;
 }
@@ -1065,24 +872,16 @@ inicio-view {
   align-items: center;
   gap: var(--wa-space-m);
   padding: var(--wa-space-s) 0;
-  border-top: 1px solid var(--zi-border);
-}
-
-.zi-actividad:first-child {
-  border-top: 0;
 }
 
 .zi-actividad__icono {
-  flex: 0 0 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
+  flex-shrink: 0;
+  --size: 40px;
   font-size: 1.1rem;
 }
 
-.zi-actividad__icono--inspeccion { background: var(--zi-brand-soft); color: #92400E; }
-.zi-actividad__icono--traslado   { background: var(--zi-info-soft);  color: #1E40AF; }
+.zi-actividad__icono--inspeccion { background-color: var(--zi-brand-soft); color: #92400E; }
+.zi-actividad__icono--traslado   { background-color: var(--zi-info-soft);  color: #1E40AF; }
 
 .zi-actividad__info {
   flex: 1;
@@ -1145,12 +944,9 @@ mas-view {
 }
 
 .zi-mas__icono {
-  flex: 0 0 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--zi-radius-m);
-  background: var(--zi-brand-soft);
+  flex-shrink: 0;
+  --size: 44px;
+  background-color: var(--zi-brand-soft);
   color: #92400E;
   font-size: 1.25rem;
 }

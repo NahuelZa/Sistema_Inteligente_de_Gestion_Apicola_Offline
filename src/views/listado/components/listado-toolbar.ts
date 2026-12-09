@@ -1,7 +1,7 @@
 import {html, LitElement} from "lit";
 import {customElement, property} from "lit/decorators.js";
 import "@awesome.me/webawesome/dist/components/button/button.js";
-import "@awesome.me/webawesome/dist/components/checkbox/checkbox.js";
+import "@awesome.me/webawesome/dist/components/switch/switch.js";
 import "@awesome.me/webawesome/dist/components/icon/icon.js";
 
 /**
@@ -52,14 +52,16 @@ export class ListadoToolbar extends LitElement {
         ${this.hideInactiveToggle
             ? html`<span></span>`
             : html`
-      <wa-checkbox
+      <wa-switch
         hint="${this.showInactiveHint}"
-        ?checked=${this.showInactive}
+        .checked=${this.showInactive}
         @change=${this.handleToggleInactive}
       >
-        <wa-icon slot="start" name="eye"></wa-icon>
-        ${this.showInactiveLabel}
-      </wa-checkbox>`}
+        <span class="wa-cluster wa-gap-2xs wa-align-items-center">
+          <wa-icon name="eye"></wa-icon>
+          <span>${this.showInactiveLabel}</span>
+        </span>
+      </wa-switch>`}
         <wa-button
           id="${this.newButtonTestId}"
           data-testid="${this.newButtonTestId}"

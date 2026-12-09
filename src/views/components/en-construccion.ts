@@ -33,10 +33,16 @@ export class EnConstruccion extends LitElement {
 
     private renderBanner() {
         return html`
-      <div class="zi-construccion-banner" data-testid="en-construccion-banner" role="status">
-        <wa-icon name=${this.icono}></wa-icon>
-        <span><strong>En construcción</strong> · ${this.titulo}</span>
-      </div>
+      <wa-callout
+        variant="warning"
+        size="s"
+        class="zi-construccion-banner"
+        data-testid="en-construccion-banner"
+        role="status"
+      >
+        <wa-icon slot="icon" name=${this.icono}></wa-icon>
+        <strong>En construcción</strong> · ${this.titulo}
+      </wa-callout>
     `;
     }
 
@@ -44,9 +50,9 @@ export class EnConstruccion extends LitElement {
         return html`
       <wa-card class="zi-construccion" data-testid="en-construccion">
         <div class="zi-construccion__body">
-          <div class="zi-construccion__icono">
-            <wa-icon name=${this.icono}></wa-icon>
-          </div>
+          <wa-avatar shape="circle" class="zi-construccion__icono" label=${this.titulo}>
+            <wa-icon slot="icon" name=${this.icono}></wa-icon>
+          </wa-avatar>
           <wa-badge variant="warning" appearance="accent">En construcción</wa-badge>
           <h2 class="zi-construccion__titulo">${this.titulo}</h2>
           <p class="zi-construccion__texto">${this.descripcion}</p>

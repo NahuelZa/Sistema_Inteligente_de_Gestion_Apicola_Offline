@@ -88,52 +88,56 @@ export class FormularioColmena extends LitElement {
 
   override render() {
     return html`
-      <form id="form-nueva-colmena" data-testid="form-nueva-colmena" class="zi-form zi-form--card" @submit=${this.handleSubmit}>
-        <h2 class="zi-form__section">Datos generales</h2>
-        <div class="form-group">
-          <wa-select id="colmena-apiario" data-testid="colmena-apiario" name="apiarioId" placeholder="Seleccione un apiario" required with-clear size="medium">
-            <span slot="label" class="field-label">Apiario</span>
-            ${this.apiarios.map(
-              (a) => html`<wa-option value=${a.id} ?selected=${a.id === this.apiarioId}>${a.nombre}</wa-option>`
-            )}
-          </wa-select>
-        </div>
+      <form id="form-nueva-colmena" data-testid="form-nueva-colmena" class="zi-form" @submit=${this.handleSubmit}>
+        <wa-card class="zi-form-card">
+          <h2 slot="header" class="zi-form__section">Datos generales</h2>
+          <div class="zi-form">
+            <div class="form-group">
+              <wa-select id="colmena-apiario" data-testid="colmena-apiario" name="apiarioId" placeholder="Seleccione un apiario" required with-clear size="medium">
+                <span slot="label" class="field-label">Apiario</span>
+                ${this.apiarios.map(
+                  (a) => html`<wa-option value=${a.id} ?selected=${a.id === this.apiarioId}>${a.nombre}</wa-option>`
+                )}
+              </wa-select>
+            </div>
 
-        <div class="form-group">
-          <wa-input id="colmena-numero" data-testid="colmena-numero" name="numeroColmena" placeholder="Ej: COL-014" required with-clear size="medium">
-            <span slot="label" class="field-label">Número de colmena</span>
-          </wa-input>
-        </div>
+            <div class="form-group">
+              <wa-input id="colmena-numero" data-testid="colmena-numero" name="numeroColmena" placeholder="Ej: COL-014" required with-clear size="medium">
+                <span slot="label" class="field-label">Número de colmena</span>
+              </wa-input>
+            </div>
 
-        <div class="form-group">
-          <wa-input id="colmena-fecha" data-testid="colmena-fecha" name="fechaAlta" type="date" label="Fecha de alta" value=${this.today} size="medium" required></wa-input>
-        </div>
+            <div class="form-group">
+              <wa-input id="colmena-fecha" data-testid="colmena-fecha" name="fechaAlta" type="date" label="Fecha de alta" value=${this.today} size="medium" required></wa-input>
+            </div>
 
-        <div class="form-group">
-          <wa-textarea id="colmena-notas" data-testid="colmena-notas" name="notas" label="Notas" placeholder="Escribí o dictá la observación..." rows="3" size="medium"></wa-textarea>
-        </div>
+            <div class="form-group">
+              <wa-textarea id="colmena-notas" data-testid="colmena-notas" name="notas" label="Notas" placeholder="Escribí o dictá la observación..." rows="3" size="medium"></wa-textarea>
+            </div>
 
-        <div id="colmena-feedback" data-testid="colmena-feedback" class="feedback-container" aria-live="polite">
-          ${this.feedback.render()}
-        </div>
+            <div id="colmena-feedback" data-testid="colmena-feedback" class="feedback-container" aria-live="polite">
+              ${this.feedback.render()}
+            </div>
 
-        <div class="zi-form__actions">
-          <wa-button id="colmena-submit-btn" data-testid="colmena-submit-btn" type="submit" variant="brand" appearance="accent" class="zi-btn-block" ?loading=${this.loading}>
-            <wa-icon slot="start" name="circle-check"></wa-icon>
-            Guardar
-          </wa-button>
-          <wa-button
-            id="colmena-cancel-btn"
-            data-testid="colmena-cancel-btn"
-            type="button"
-            variant="neutral"
-            appearance="outlined"
-            @click=${() => this.navigateToListado()}
-            class="zi-btn-block"
-          >
-            Volver
-          </wa-button>
-        </div>
+            <div class="zi-form__actions">
+              <wa-button id="colmena-submit-btn" data-testid="colmena-submit-btn" type="submit" variant="brand" appearance="accent" class="zi-btn-block" ?loading=${this.loading}>
+                <wa-icon slot="start" name="circle-check"></wa-icon>
+                Guardar
+              </wa-button>
+              <wa-button
+                id="colmena-cancel-btn"
+                data-testid="colmena-cancel-btn"
+                type="button"
+                variant="neutral"
+                appearance="outlined"
+                @click=${() => this.navigateToListado()}
+                class="zi-btn-block"
+              >
+                Volver
+              </wa-button>
+            </div>
+          </div>
+        </wa-card>
       </form>
     `;
   }

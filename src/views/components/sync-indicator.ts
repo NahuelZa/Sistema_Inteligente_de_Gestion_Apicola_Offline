@@ -1,8 +1,8 @@
 import { LitElement, html, nothing } from "lit";
-import { customElement, state } from "lit/decorators.js";
+import { customElement } from "lit/decorators.js";
 import { SyncController } from "../../controllers";
 import { authService, syncListener } from "../../services";
-
+import { dispatchToast } from "../../utils";
 
 /**
  * Componente de estado de sincronización y conectividad para BeeKeep.
@@ -12,8 +12,6 @@ import { authService, syncListener } from "../../services";
 @customElement("sync-indicator")
 export class SyncIndicator extends LitElement {
   private syncCtrl = new SyncController(this, authService, syncListener);
-  @state() private feedbackMessage: string | null = null;
-  @state() private feedbackType: "success" | "warning" | "danger" = "success";
 
   override createRenderRoot() {
     return this;
@@ -21,12 +19,10 @@ export class SyncIndicator extends LitElement {
 
   private async handleManualSync() {
     const res = await this.syncCtrl.sync();
-    this.feedbackMessage = res.message;
-    this.feedbackType = res.success ? "success" : "warning";
-
-    setTimeout(() => {
-      this.feedbackMessage = null;
-    }, 4000);
+    dispatchToast(this, res.message, {
+      variant: res.success ? "success" : "warning",
+      icon: res.success ? "circle-check" : "triangle-exclamation",
+    });
   }
 
   private isPreCampoWarningNeeded(): boolean {
@@ -92,11 +88,13 @@ export class SyncIndicator extends LitElement {
           variant="warning"
           appearance="outlined"
           size="small"
-          title="Sin sincronizaciones previas en este dispositivo"
         >
           <wa-icon slot="start" name="triangle-exclamation"></wa-icon>
           Nunca sincronizado
         </wa-badge>
+        <wa-tooltip for="sync-never-badge">
+          Sin sincronizaciones previas en este dispositivo
+        </wa-tooltip>
       `;
     }
 
@@ -122,14 +120,12 @@ export class SyncIndicator extends LitElement {
     `;
   }
 
-
   override render() {
     return html`
       <div id="sync-indicator-widget" class="wa-stack" style="gap: var(--wa-space-3xs, 4px); align-items: flex-start; width: fit-content;">
         <div class="wa-cluster wa-align-items-center wa-gap-xs" style="flex-wrap: wrap;">
           ${this.renderStatusBadge()}
           ${this.renderPendingBadge()}
-          <!-- Botón de Sincronización Manual -->
           <wa-button
             id="btn-sync-manual"
             size="xs"
@@ -137,34 +133,21 @@ export class SyncIndicator extends LitElement {
             appearance="outlined"
             ?loading=${this.syncCtrl.isSyncing}
             @click=${this.handleManualSync}
-            title="Forzar sincronización con la nube"
           >
             <wa-icon slot="start" name="arrow-rotate-right"></wa-icon>
             Sincronizar
-          </wa-button>          
+          </wa-button>
+          <wa-tooltip for="btn-sync-manual">
+            Forzar sincronización con la nube
+          </wa-tooltip>
         </div>
 
         ${this.isPreCampoWarningNeeded()
           ? html`
-              <div
-                id="sync-precampo-warning"
-                class="wa-cluster wa-align-items-center wa-gap-2xs"
-                style="font-size: var(--wa-font-size-2xs, 0.75rem); color: var(--wa-color-warning-80, #854d0e); background: var(--wa-color-warning-10, #fef9c3); border: 1px solid var(--wa-color-warning-30, #fde047); padding: 2px 6px; border-radius: var(--wa-border-radius-s, 4px);"
-              >
-                <wa-icon name="triangle-exclamation" style="color: #ca8a04;"></wa-icon>
-                <span>Sincronice antes de salir al campo.</span>
-              </div>
-            `
-          : nothing}
-
-        ${this.feedbackMessage
-          ? html`
-              <div
-                class="sync-toast-feedback wa-caption-s wa-color-${this.feedbackType}"
-                style="width: 100%; text-align: left; font-weight: 500;"
-              >
-                ${this.feedbackMessage}
-              </div>
+              <wa-callout id="sync-precampo-warning" variant="warning" size="xs">
+                <wa-icon slot="icon" name="triangle-exclamation"></wa-icon>
+                Sincronice antes de salir al campo.
+              </wa-callout>
             `
           : nothing}
       </div>

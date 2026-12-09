@@ -2,7 +2,7 @@ import {LitElement, html, nothing} from "lit";
 import {customElement, property} from "lit/decorators.js";
 import type {DocumentWithId} from "../../../services";
 import type {Inspeccion, Colmena, Apiario} from "../../../models";
-import {formatLocalDate} from "../../../utils";
+import {toLocalIsoDateTime} from "../../../utils";
 
 /**
  * Componente para mostrar una tarjeta individual de Inspección de Colmena.
@@ -19,12 +19,9 @@ export class InspeccionCard extends LitElement {
     }
 
     private handleAnular() {
-        const motivo = window.prompt("Motivo de la anulación:");
-        if (!motivo || motivo.trim() === "") return;
-
         this.dispatchEvent(
             new CustomEvent("anular", {
-                detail: {inspeccion: this.inspeccion, motivo: motivo.trim()},
+                detail: {inspeccion: this.inspeccion},
                 bubbles: true,
                 composed: true,
             })
@@ -81,7 +78,13 @@ export class InspeccionCard extends LitElement {
                         <span>
               <strong>Fecha:</strong>
               ${this.inspeccion.fecha
-                      ? formatLocalDate(this.inspeccion.fecha)
+                      ? html`<wa-format-date
+                              date=${toLocalIsoDateTime(this.inspeccion.fecha)}
+                              lang="es-AR"
+                              year="numeric"
+                              month="short"
+                              day="numeric"
+                      ></wa-format-date>`
                       : "Sin fecha"}
             </span>
                     </div>

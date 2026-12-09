@@ -10,6 +10,14 @@ export function getTodayDateString(date: Date = new Date()): string {
 }
 
 /**
+ * Normaliza una fecha `YYYY-MM-DD` a medianoche local (`YYYY-MM-DDT00:00:00`)
+ * para evitar corrimientos de día al parsearla como UTC.
+ */
+export function toLocalIsoDateTime(isoDate: string): string {
+  return /^\d{4}-\d{2}-\d{2}$/.test(isoDate) ? `${isoDate}T00:00:00` : isoDate;
+}
+
+/**
  * Formatea una fecha ISO (`YYYY-MM-DD` o timestamp) en hora local para evitar
  * corrimientos de día causados por la interpretación UTC de `new Date("YYYY-MM-DD")`.
  */
@@ -22,9 +30,7 @@ export function formatLocalDate(
     day: "numeric",
   }
 ): string {
-  const normalized = /^\d{4}-\d{2}-\d{2}$/.test(isoDate)
-    ? `${isoDate}T00:00:00`
-    : isoDate;
+  const normalized = toLocalIsoDateTime(isoDate);
   const date = new Date(normalized);
   if (Number.isNaN(date.getTime())) {
     return isoDate;

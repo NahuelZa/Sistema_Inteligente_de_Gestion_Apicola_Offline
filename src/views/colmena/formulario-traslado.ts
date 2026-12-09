@@ -160,67 +160,69 @@ export class FormularioTraslado extends LitElement {
 
     return html`
       <div class="wa-stack" style="gap: var(--wa-space-l);">
-        <form id="form-traslado" data-testid="form-traslado" class="zi-form zi-form--card" @submit=${this.handleSubmit}>
-          <h2 class="zi-form__section">Datos del traslado</h2>
-          <div class="form-group">
-            <wa-select id="traslado-colmena" data-testid="traslado-colmena" name="colmenaId" placeholder="Seleccioná una o más colmenas" required with-clear size="medium" multiple .value=${this.selectedColmenas} @change=${this.handleColmenaChange}>
-              <span slot="label" class="field-label">Colmenas</span>
-              ${this.colmenas.map(
-                (c) => html`<wa-option value=${c.id} ?selected=${this.selectedColmenas.includes(c.id)}>${c.numeroColmena} — ${this.getApiarioNombre(c.apiarioId)}</wa-option>`
-              )}
-            </wa-select>
-          </div>
+        <form id="form-traslado" data-testid="form-traslado" class="zi-form" @submit=${this.handleSubmit}>
+          <wa-card class="zi-form-card">
+            <h2 slot="header" class="zi-form__section">Datos del traslado</h2>
+            <div class="zi-form">
+              <div class="form-group">
+                <wa-select id="traslado-colmena" data-testid="traslado-colmena" name="colmenaId" placeholder="Seleccioná una o más colmenas" required with-clear size="medium" multiple .value=${this.selectedColmenas} @change=${this.handleColmenaChange}>
+                  <span slot="label" class="field-label">Colmenas</span>
+                  ${this.colmenas.map(
+                    (c) => html`<wa-option value=${c.id} ?selected=${this.selectedColmenas.includes(c.id)}>${c.numeroColmena} — ${this.getApiarioNombre(c.apiarioId)}</wa-option>`
+                  )}
+                </wa-select>
+              </div>
 
-          <div class="form-group">
-            <wa-select id="traslado-destino" data-testid="traslado-destino" name="apiarioDestinoId" placeholder="Seleccioná el apiario de destino" required with-clear size="medium">
-              <span slot="label" class="field-label">Apiario de destino</span>
-              ${apiariosDestino.map(
-                (a) => html`<wa-option value=${a.id}>${a.nombre}</wa-option>`
-              )}
-            </wa-select>
-          </div>
+              <div class="form-group">
+                <wa-select id="traslado-destino" data-testid="traslado-destino" name="apiarioDestinoId" placeholder="Seleccioná el apiario de destino" required with-clear size="medium">
+                  <span slot="label" class="field-label">Apiario de destino</span>
+                  ${apiariosDestino.map(
+                    (a) => html`<wa-option value=${a.id}>${a.nombre}</wa-option>`
+                  )}
+                </wa-select>
+              </div>
 
-          <div class="form-group">
-            <wa-input id="traslado-fecha" data-testid="traslado-fecha" name="fecha" type="date" label="Fecha del traslado" value=${this.today} size="medium" required></wa-input>
-          </div>
+              <div class="form-group">
+                <wa-input id="traslado-fecha" data-testid="traslado-fecha" name="fecha" type="date" label="Fecha del traslado" value=${this.today} size="medium" required></wa-input>
+              </div>
 
-          <div class="form-group">
-            <wa-select id="traslado-motivo" data-testid="traslado-motivo" name="motivo" placeholder="Seleccioná el motivo" required with-clear size="medium">
-              <span slot="label" class="field-label">Motivo del traslado</span>
-              ${this.motivosTraslado.map(
-                (m) => html`<wa-option value=${m.value}>${m.label}</wa-option>`
-              )}
-            </wa-select>
-          </div>
+              <div class="form-group">
+                <wa-select id="traslado-motivo" data-testid="traslado-motivo" name="motivo" placeholder="Seleccioná el motivo" required with-clear size="medium">
+                  <span slot="label" class="field-label">Motivo del traslado</span>
+                  ${this.motivosTraslado.map(
+                    (m) => html`<wa-option value=${m.value}>${m.label}</wa-option>`
+                  )}
+                </wa-select>
+              </div>
 
-          <div class="form-group">
-            <wa-textarea id="traslado-notas" data-testid="traslado-notas" name="notas" label="Notas complementarias" placeholder="Detalles adicionales sobre el traslado..." rows="3" size="medium"></wa-textarea>
-          </div>
+              <div class="form-group">
+                <wa-textarea id="traslado-notas" data-testid="traslado-notas" name="notas" label="Notas complementarias" placeholder="Detalles adicionales sobre el traslado..." rows="3" size="medium"></wa-textarea>
+              </div>
 
-          <div id="traslado-feedback" data-testid="traslado-feedback" class="feedback-container" aria-live="polite">
-            ${this.feedback.render()}
-          </div>
+              <div id="traslado-feedback" data-testid="traslado-feedback" class="feedback-container" aria-live="polite">
+                ${this.feedback.render()}
+              </div>
 
-          <div class="zi-form__actions">
-            <wa-button id="traslado-submit-btn" data-testid="traslado-submit-btn" type="submit" variant="brand" appearance="accent" class="zi-btn-block" ?loading=${this.loading}>
-              <wa-icon slot="start" name="truck"></wa-icon>
-              Registrar traslado
-            </wa-button>
-            <wa-button
-              id="traslado-cancel-btn"
-              data-testid="traslado-cancel-btn"
-              type="button"
-              variant="neutral"
-              appearance="outlined"
-              @click=${() => this.navigateToListado()}
-              class="zi-btn-block"
-            >
-              Volver
-            </wa-button>
-          </div>
+              <div class="zi-form__actions">
+                <wa-button id="traslado-submit-btn" data-testid="traslado-submit-btn" type="submit" variant="brand" appearance="accent" class="zi-btn-block" ?loading=${this.loading}>
+                  <wa-icon slot="start" name="truck"></wa-icon>
+                  Registrar traslado
+                </wa-button>
+                <wa-button
+                  id="traslado-cancel-btn"
+                  data-testid="traslado-cancel-btn"
+                  type="button"
+                  variant="neutral"
+                  appearance="outlined"
+                  @click=${() => this.navigateToListado()}
+                  class="zi-btn-block"
+                >
+                  Volver
+                </wa-button>
+              </div>
+            </div>
+          </wa-card>
         </form>
-        
-
       </div>
     `;
   }

@@ -4,6 +4,7 @@ import { trasladoService } from "../../services";
 import type { Apiario } from "../../models";
 import { HistorialTrasladoModel } from "../../models";
 import type { DocumentWithId } from "../../services";
+import { toLocalIsoDateTime } from "../../utils";
 
 /**
  * Componente que muestra el historial de traslados de una colmena
@@ -48,10 +49,13 @@ export class TrasladoTimeline extends LitElement {
   override render() {
     if (this.loading) {
       return html`
-        <div class="wa-stack wa-align-items-center wa-gap-m" style="padding: var(--wa-space-xl) var(--wa-space-l);">
-          <wa-spinner style="font-size: 2rem; --indicator-color: var(--wa-color-brand);"></wa-spinner>
-          <span class="wa-body-s wa-color-text-quiet">Cargando historial de traslados...</span>
-        </div>
+        <wa-card appearance="filled-outlined" role="status" aria-label="Cargando historial de traslados...">
+          <div class="wa-stack wa-gap-xs zi-skeleton-timeline">
+            <wa-skeleton effect="sheen" class="zi-skeleton-line--short"></wa-skeleton>
+            <wa-skeleton effect="sheen" class="zi-skeleton-line--long"></wa-skeleton>
+            <wa-skeleton effect="sheen" class="zi-skeleton-line--medium"></wa-skeleton>
+          </div>
+        </wa-card>
       `;
     }
 
@@ -71,7 +75,13 @@ export class TrasladoTimeline extends LitElement {
             <div class="wa-stack" style="gap: var(--wa-space-xs);">
               <div class="wa-cluster wa-gap-xs wa-align-items-center">
                 <wa-icon name="calendar" class="wa-color-text-quiet"></wa-icon>
-                <span class="wa-body-s"><strong>${t.fecha}</strong></span>
+                <span class="wa-body-s">
+                  <strong>
+                    ${t.fecha
+                      ? html`<wa-format-date date=${toLocalIsoDateTime(t.fecha)} lang="es-AR" year="numeric" month="short" day="numeric"></wa-format-date>`
+                      : "Sin fecha"}
+                  </strong>
+                </span>
               </div>
               <div class="wa-cluster wa-gap-xs wa-align-items-center">
                 <wa-icon name="arrow-right" class="wa-color-text-quiet"></wa-icon>

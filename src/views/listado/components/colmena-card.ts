@@ -2,6 +2,7 @@ import { LitElement, html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import type { ColmenaModel } from "../../../models/colmena.model";
 import type { ModeloBase } from "../../../models";
+import { toLocalIsoDateTime } from "../../../utils";
 import "../../components/traslado-timeline";
 
 /**
@@ -41,10 +42,6 @@ export class ColmenaCard extends LitElement {
         );
     }
 
-    private handleToggleHistorial() {
-        this.historialAbierto = !this.historialAbierto;
-    }
-
     private getApiarioNombre(): string {
         const c = this.colmena as ColmenaModel;
         const apiario = this.apiarios?.find((a) => a.id === c?.apiarioId);
@@ -58,56 +55,70 @@ export class ColmenaCard extends LitElement {
         const inactiva = !c.esActivo();
 
         return html`
-            <article
-                    class="zi-item ${inactiva ? "zi-item--inactivo" : ""}"
+            <wa-card
+                    class="zi-item-card ${inactiva ? "zi-item--inactivo" : ""}"
                     id="card-colmena-${c.id}"
                     data-testid="card-colmena"
             >
-                <div class="zi-item__thumb">
-                    <wa-icon name="cube"></wa-icon>
+                <div class="zi-item-card__row">
+                    <wa-avatar shape="rounded" class="zi-item__thumb" label="Colmena">
+                        <wa-icon slot="icon" name="cube"></wa-icon>
+                    </wa-avatar>
+
+                    <div class="zi-item__info">
+                        <div class="zi-item__titulo">
+                            <strong>${c.numeroColmena}</strong>
+                            <wa-badge
+                                    variant=${inactiva ? "danger" : "success"}
+                                    appearance="accent"
+                                    size="small"
+                            >${inactiva ? "Inactiva" : "Activa"}</wa-badge>
+                        </div>
+                        <div class="zi-item__meta">
+                            <wa-icon name="location-dot"></wa-icon>
+                            <span>${this.getApiarioNombre()}</span>
+                        </div>
+                        <div class="zi-item__meta">
+                            <wa-icon name="calendar-check"></wa-icon>
+                            <span>
+                                Alta: ${c.fechaAlta
+                                    ? html`<wa-format-date date=${toLocalIsoDateTime(c.fechaAlta)} lang="es-AR" year="numeric" month="short" day="numeric"></wa-format-date>`
+                                    : "Sin fecha"}
+                            </span>
+                        </div>
+                        ${c.notas
+                                ? html`
+                                    <div class="zi-item__meta">
+                                        <wa-icon name="note-sticky"></wa-icon>
+                                        <span>${c.notas}</span>
+                                    </div>`
+                                : nothing}
+                    </div>
+
+                    <div class="zi-item__side">
+                        <document-sync-status .documento=${this.colmena}></document-sync-status>
+                    </div>
                 </div>
 
-                <div class="zi-item__info">
-                    <div class="zi-item__titulo">
-                        <strong>${c.numeroColmena}</strong>
-                        <wa-badge
-                                variant=${inactiva ? "danger" : "success"}
-                                appearance="accent"
-                                size="small"
-                        >${inactiva ? "Inactiva" : "Activa"}</wa-badge>
-                    </div>
-                    <div class="zi-item__meta">
-                        <wa-icon name="location-dot"></wa-icon>
-                        <span>${this.getApiarioNombre()}</span>
-                    </div>
-                    <div class="zi-item__meta">
-                        <wa-icon name="calendar-check"></wa-icon>
-                        <span>Alta: ${c.fechaAlta}</span>
-                    </div>
-                    ${c.notas
+                <wa-details
+                        appearance="plain"
+                        class="zi-colmena-historial"
+                        @wa-show=${() => { this.historialAbierto = true; }}
+                >
+                    <span slot="summary" class="wa-cluster wa-gap-xs wa-align-items-center">
+                        <wa-icon name="clock-rotate-left"></wa-icon>
+                        <span>Ver historial</span>
+                    </span>
+                    ${this.historialAbierto
                             ? html`
-                                <div class="zi-item__meta">
-                                    <wa-icon name="note-sticky"></wa-icon>
-                                    <span>${c.notas}</span>
-                                </div>`
+                                <traslado-timeline
+                                        .colmenaId=${c.id}
+                                        .apiarios=${this.apiarios}
+                                ></traslado-timeline>`
                             : nothing}
-                </div>
+                </wa-details>
 
-                <div class="zi-item__side">
-                    <document-sync-status .documento=${this.colmena}></document-sync-status>
-                </div>
-
-                <div class="zi-item__acciones">
-                    <wa-button
-                            variant="neutral"
-                            appearance="outlined"
-                            size="small"
-                            aria-expanded=${this.historialAbierto}
-                            @click=${this.handleToggleHistorial}
-                    >
-                        <wa-icon slot="start" name="clock-rotate-left"></wa-icon>
-                        ${this.historialAbierto ? "Ocultar historial" : "Ver historial"}
-                    </wa-button>
+                <div slot="footer" class="wa-cluster wa-gap-xs">
                     <wa-button
                             data-testid="colmena-trasladar-btn"
                             variant="brand"
@@ -128,17 +139,7 @@ export class ColmenaCard extends LitElement {
                         ${inactiva ? "Activar" : "Inactivar"}
                     </wa-button>
                 </div>
-
-                ${this.historialAbierto
-                        ? html`
-              <div class="zi-item__extra">
-                <traslado-timeline
-                  .colmenaId=${c.id}
-                  .apiarios=${this.apiarios}
-                ></traslado-timeline>
-              </div>`
-                        : nothing}
-            </article>
+            </wa-card>
         `;
     }
 }

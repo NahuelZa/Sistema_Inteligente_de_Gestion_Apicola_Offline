@@ -3,5 +3,8 @@ export * from "./colmena/formulario-colmena";
 export * from "./inspeccion/formulario-inspeccion";
 export * from "./components/sync-indicator";
 export * from "./components/document-sync-status";
+export * from "./components/app-toast";
+export * from "./components/app-confirm-dialog";
+export * from "./components/app-prompt-dialog";
 export * from "./listado/components";
 export * from "./router";

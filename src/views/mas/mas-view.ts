@@ -33,7 +33,9 @@ export class MasView extends LitElement {
                   data-testid="mas-${s.id}"
                   @click=${() => this.ir(s.ruta)}
                 >
-                  <span class="zi-mas__icono"><wa-icon name=${s.icono}></wa-icon></span>
+                  <wa-avatar shape="rounded" class="zi-mas__icono" label=${s.titulo}>
+                    <wa-icon slot="icon" name=${s.icono}></wa-icon>
+                  </wa-avatar>
                   <span class="zi-mas__info">
                     <strong>${s.titulo}</strong>
                     <small>${s.descripcion}</small>
