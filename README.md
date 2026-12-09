@@ -201,6 +201,8 @@ erDiagram
 ```
 ## ✅ Estado del proyecto
 
+**Aplicación desplegada:** [Abrir el sistema](https://sistema-inteligente-de-gestion-apic.vercel.app/)
+
 **Implementado:** registro e inicio de sesión, gestión de apiarios y colmenas (alta, baja lógica, búsqueda y filtros), inspecciones con anulación, traslados atómicos con historial, Inicio con indicadores (incluye colmenas en alerta), modo offline con sincronización automática y reglas de seguridad por usuario.
 
 **En construcción (pantallas visibles con aviso):** Tareas, Calendario, Reportes, Producción, Reinas, Mapa, Escaneo de QR, Configuración, nota de voz y fotos en la inspección.
