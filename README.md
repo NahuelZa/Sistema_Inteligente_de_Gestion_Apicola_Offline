@@ -6,9 +6,7 @@
 
 **Ziumeñ** es una Aplicación Web Progresiva (PWA) diseñada específicamente para apicultores que necesitan llevar un control operativo, sanitario y productivo de sus colmenares directamente en el campo. El proyecto resuelve la falta crítica de conectividad en zonas rurales mediante una arquitectura *Offline-First* nativa.
 
-A diferencia de los registros tradicionales en papel que se deterioran o pierden, o de las aplicaciones convencionales que dependen de conexión continua, **Ziumeñ
-
-** permite registrar inspecciones, altas de colmenas y traslados de forma inmediata en el dispositivo. La información se persiste localmente en IndexedDB y se sincroniza automáticamente con la nube (Cloud Firestore) cuando el dispositivo recupera señal de red.
+A diferencia de los registros tradicionales en papel que se deterioran o pierden, o de las aplicaciones convencionales que dependen de conexión continua, **Ziumeñ** permite registrar inspecciones, altas de colmenas y traslados de forma inmediata en el dispositivo. La información se persiste localmente en IndexedDB y se sincroniza automáticamente con la nube (Cloud Firestore) cuando el dispositivo recupera señal de red.
 
 ---
 
@@ -43,6 +41,8 @@ La seguridad y la confidencialidad de los datos de cada apicultor se garantizan 
 
 ### 1. Reglas en Servidor (`firestore.rules`)
 - **Aislamiento por usuario:** Cada documento en `apiarios`, `colmenas`, `inspecciones` y `historial_traslados` exige coincidencia estricta entre el campo `userId` y `request.auth.uid`.
+- **Referencias válidas:** Una colmena debe referenciar un apiario del mismo usuario; una inspección, una colmena del mismo usuario; y un traslado, una colmena y apiarios de origen/destino del mismo usuario.
+- **Baja lógica protegida:** El borrado físico está denegado en `apiarios`, `colmenas` e `inspecciones`; la anulación de una inspección solo se admite una vez y no modifica sus datos sanitarios históricos.
 - **Inmutabilidad de traslados:** La colección `historial_traslados` opera bajo el patrón *Append-Only*, rechazando mutaciones (`update`) o eliminaciones (`delete`).
 - **Bloqueo por defecto:** Cualquier colección o ruta no declarada explícitamente tiene denegado el acceso tanto de lectura como de escritura (`allow read, write: if false;`).
 
@@ -159,22 +159,45 @@ erDiagram
 ## 🗂️ Estructura del Proyecto
 
 ```text
-src/
-├── config/firebase.ts          # Firestore con persistencia IndexedDB + Auth
-├── constants/                  # Rutas, vistas, colecciones y catálogo de secciones futuras
-├── controllers/                # Controladores reactivos (datos, sincronización, feedback)
-├── models/                     # Interfaces y clases de dominio (apiario, colmena, inspección, traslado)
-├── services/                   # FirestoreService genérico + un servicio por entidad
-├── utils/persistencia.ts       # guardarConSoporteOffline y conTimeout
-├── views/
-│   ├── inicio/                 # Dashboard con contadores y últimas actividades
-│   ├── login/                  # Acceso y registro
-│   ├── apiario|colmena|inspeccion/   # Formularios de alta y traslado
-│   ├── listado/components/     # Listados y tarjetas
-│   ├── mas/                    # Menú de funciones futuras
-│   ├── components/             # app-nav, en-construccion, sync-indicator, traslado-timeline
-│   └── router.ts               # Enrutador con control de sesión
-└── main.ts
+.
+├── docs/                       # Documentación, revisiones y planes
+├── public/                     # Iconos y recursos de la PWA
+├── src/
+│   ├── assets/                 # Recursos gráficos
+│   ├── config/                 # Configuración de Firebase
+│   ├── constants/              # Constantes y secciones de la aplicación
+│   ├── controllers/            # Controladores de datos, sincronización y feedback
+│   ├── models/                 # Modelos de apiarios, colmenas, inspecciones y traslados
+│   ├── services/               # Servicios de Firestore, autenticación y entidades
+│   ├── utils/                  # Navegación, fechas y persistencia offline
+│   ├── views/
+│   │   ├── apiario/            # Formulario de apiario
+│   │   ├── colmena/            # Formularios de colmena y traslado
+│   │   ├── components/         # Componentes compartidos
+│   │   ├── inicio/             # Vista de inicio
+│   │   ├── inspeccion/         # Formulario de inspección
+│   │   ├── listado/components/ # Listados, tarjetas y estados
+│   │   ├── login/              # Acceso y registro
+│   │   ├── mas/                # Menú de funciones
+│   │   └── router.ts           # Enrutamiento de vistas
+│   ├── main.ts                 # Punto de entrada
+│   └── style.css               # Estilos globales
+├── tests/                      # Pruebas unitarias, de integración y Playwright
+│   ├── playwright/             # Pruebas de extremo a extremo
+│   ├── firestore-integration.test.ts
+│   ├── firestore-rules.test.ts
+│   └── firestore-service.test.ts
+├── index.html                  # Plantilla de la aplicación
+├── README.md                   # Documentación principal
+├── firestore.rules             # Reglas de seguridad de Firestore
+├── firebase.json               # Configuración de Firebase y emuladores
+├── package.json                # Scripts y dependencias
+├── package-lock.json            # Versiones bloqueadas de dependencias
+├── playwright.config.ts        # Configuración de pruebas E2E
+├── tsconfig.json               # Configuración de TypeScript
+├── vite.config.ts              # Configuración de Vite
+├── vite.integration.config.ts  # Configuración de Vite para integración
+└── vercel.json                 # Configuración de despliegue en Vercel
 ```
 ## ✅ Estado del proyecto
 
@@ -182,13 +205,17 @@ src/
 
 **En construcción (pantallas visibles con aviso):** Tareas, Calendario, Reportes, Producción, Reinas, Mapa, Escaneo de QR, Configuración, nota de voz y fotos en la inspección.
 
-## 🧪 Pruebas
+## 🧪 Pruebas y CI
+
+La cobertura se ejecuta en workflows separados: `build.yml` compila la aplicación; `unit-tests.yml` ejecuta `npm test`; `rules.yml` ejecuta `npm run test:rules` y `npm run test:integration`; `e2e-tests.yml` ejecuta Playwright. Todos están configurados para `push` y `pull_request` a `main`.
 
 ```bash
+npm run build                         # compilación de producción
 npm test                              # unitarias
-npm run test:rules                    # reglas de seguridad (requiere emulador de Firestore)
+npm run test:rules                    # reglas de seguridad (emulador Firestore)
+npm run test:integration              # integración (emulador Firestore)
 npx playwright install chromium       # una sola vez
-npx playwright test --project=chromium  # extremo a extremo
+npx playwright test --project=chromium # extremo a extremo
 ```
 ---
 
