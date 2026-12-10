@@ -1,11 +1,12 @@
-import { customElement, property, state } from "lit/decorators.js";
-import { FeedbackController } from "../../controllers";
-import { inspeccionService, authService } from "../../services";
-import type { Apiario, Colmena, Inspeccion,  } from "../../models";
-import type { DocumentWithId } from "../../services";
-import { ROUTES } from "../../constants";
-import { dispatchNavigate, getTodayDateString, guardarConSoporteOffline } from "../../utils";
-import { LitElement, html, nothing } from "lit";
+import {customElement, property, state} from "lit/decorators.js";
+import {FeedbackController} from "../../controllers";
+import type {DocumentWithId} from "../../services";
+import {authService, inspeccionService} from "../../services";
+import type {Apiario, Colmena, Inspeccion,} from "../../models";
+import {ROUTES} from "../../constants";
+import {dispatchNavigate, getTodayDateString, guardarConSoporteOffline} from "../../utils";
+import {html, LitElement, nothing} from "lit";
+
 /**
  * Datos extraídos del formulario de inspección.
  */
@@ -160,12 +161,10 @@ export class FormularioInspeccion extends LitElement {
   }
 
   override render() {
-    const sel = this.colmenaSeleccionada;
-
-    return html`
+      return html`
     <form id="form-nueva-inspeccion" data-testid="form-nueva-inspeccion" class="wa-stack" @submit=${this.handleSubmit}>
 
-      ${sel
+      ${this.colmenaSeleccionada
         ? html`
             <wa-tag
               variant="brand"
@@ -177,7 +176,7 @@ export class FormularioInspeccion extends LitElement {
               @wa-remove=${this.limpiarColmena}
             >
               <wa-icon name="cube"></wa-icon>
-              <strong>${sel.numeroColmena}</strong> · ${this.getApiarioName(sel.apiarioId)}
+              <strong>${this.colmenaSeleccionada.numeroColmena}</strong> · ${this.getApiarioName(this.colmenaSeleccionada.apiarioId)}
             </wa-tag>`
         : nothing}
 

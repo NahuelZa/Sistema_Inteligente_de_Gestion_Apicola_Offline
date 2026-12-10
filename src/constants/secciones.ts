@@ -21,8 +21,6 @@ export const SECCIONES_PROXIMAMENTE: SeccionProximamente[] = [
         descripcion: "Registrá tus cosechas de miel y compará temporadas." },
     { id: "reinas", titulo: "Reinas", icono: "crown", ruta: "/mas/reinas",
         descripcion: "Seguimiento de reinas, edad y cambios por colmena." },
-    { id: "mapa", titulo: "Mapa del apiario", icono: "map-location-dot", ruta: "/mas/mapa",
-        descripcion: "Ubicá tus apiarios en el mapa con coordenadas GPS." },
     { id: "qr", titulo: "Escaneo de QR", icono: "qrcode", ruta: "/mas/qr",
         descripcion: "Abrí el historial de una colmena escaneando su código." },
     { id: "configuracion", titulo: "Configuración", icono: "gear", ruta: "/mas/configuracion",

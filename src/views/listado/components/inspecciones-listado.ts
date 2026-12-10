@@ -4,7 +4,7 @@ import type {ModeloBase} from "../../../models";
 import type {Inspeccion} from "../../../models";
 import {inspeccionService, colmenaService, apiarioService} from "../../../services";
 import {ROUTES} from "../../../constants";
-import {dispatchNavigate} from "../../../utils";
+import {dispatchNavigate, intentarOffline} from "../../../utils";
 import {FeedbackController, FirestoreController, ListadoController, type FiltroEstado} from "../../../controllers";
 import "./listado-layout";
 import type {ListadoLayoutConfig} from "./listado-layout";
@@ -92,9 +92,24 @@ export class InspeccionesListado extends LitElement {
   private async handleAnularInspeccion(inspeccion: ModeloBase, motivo: string): Promise<void> {
     try {
       this.deletingId = inspeccion.id;
-      await inspeccionService.anularInspeccion(inspeccion.id, motivo);
-      await this.task!.loadDocuments();
-      this.feedback.show("Inspección anulada correctamente. El registro histórico se preservó.", "success");
+
+      const mostrarFeedback = async () => {
+        await this.task!.loadDocuments();
+        this.feedback.show("Inspección anulada correctamente. El registro histórico se preservó.", "success");
+      };
+      const mostrarGuardadoLocal = async () => {
+        await this.task!.loadDocuments();
+        this.feedback.show(
+          "Inspección anulada localmente. Pendiente de sincronización al recuperar señal.",
+          "warning"
+        );
+      };
+
+      await intentarOffline(
+        () => inspeccionService.anularInspeccion(inspeccion.id, motivo),
+        mostrarGuardadoLocal,
+        mostrarFeedback
+      );
     } catch (error) {
       console.error("Error al anular inspección:", error);
       this.feedback.show("No se pudo anular la inspección. Intenta nuevamente.", "danger");

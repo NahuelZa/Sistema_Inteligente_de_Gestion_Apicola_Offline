@@ -1,7 +1,7 @@
 import {html, LitElement, nothing} from "lit";
 import {customElement, state} from "lit/decorators.js";
 import {ROUTES} from "../../../constants";
-import {dispatchNavigate} from "../../../utils";
+import {dispatchNavigate, intentarOffline} from "../../../utils";
 import "../../components/app-confirm-dialog";
 import {FeedbackController, FirestoreController, ListadoController, type FiltroEstado} from "../../../controllers";
 import "./listado-toolbar";
@@ -97,16 +97,35 @@ export class ApiariosListado extends LitElement {
         try {
             this.deletingId = apiario.id;
             const esReactivacion = !apiario.esActivo();
+
+            const mostrarFeedback = async () => {
+                await this.task!.loadDocuments();
+                this.feedback.show(
+                    `Apiario "${apiario.nombre}" ${esReactivacion ? 'reactivado' : 'dado de baja'} correctamente.`,
+                    "success"
+                );
+            };
+            const mostrarGuardadoLocal = async () => {
+                await this.task!.loadDocuments();
+                this.feedback.show(
+                    `Apiario "${apiario.nombre}" ${esReactivacion ? 'reactivado' : 'dado de baja'} localmente. Pendiente de sincronización al recuperar señal.`,
+                    "warning"
+                );
+            };
+
             if (esReactivacion) {
-                await apiarioService.reactivar(apiario.id);
+                await intentarOffline(
+                    () => apiarioService.reactivar(apiario.id),
+                    mostrarGuardadoLocal,
+                    mostrarFeedback
+                );
             } else {
-                await apiarioService.inactivar(apiario.id);
+                await intentarOffline(
+                    () => apiarioService.inactivar(apiario.id),
+                    mostrarGuardadoLocal,
+                    mostrarFeedback
+                );
             }
-            await this.task!.loadDocuments();
-            this.feedback.show(
-                `Apiario "${apiario.nombre}" ${esReactivacion ? 'reactivado' : 'dado de baja'} correctamente.`,
-                "success"
-            );
         } catch (error) {
             console.error("Error al modificar estado del apiario:", error);
             const message = error instanceof Error && error.message

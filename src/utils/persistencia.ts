@@ -24,6 +24,31 @@ export async function guardarConSoporteOffline(
 }
 
 /**
+ * Ejecuta una operación de escritura y llama al callback correspondiente
+ * según quede guardada localmente o se confirme la sincronización.
+ */
+export async function intentarOffline<T>(
+    operacion: () => Promise<T>,
+    onLocal: () => void | Promise<void>,
+    onSincronizado: (resultado: T) => void | Promise<void>
+): Promise<ResultadoGuardado> {
+    let resultado: T;
+
+    try {
+        resultado = await operacion();
+    } catch (error) {
+        if (error instanceof Error && error.name === "TimeoutError") {
+            await onLocal();
+            return "local";
+        }
+        throw error;
+    }
+
+    await onSincronizado(resultado);
+    return "sincronizado";
+}
+
+/**
  * Compite una promesa contra un temporizador. Si vence, rechaza con un
  * TimeoutError (reconocible por guardarConSoporteOffline). La operación
  * original NO se cancela: sigue su curso en segundo plano.
