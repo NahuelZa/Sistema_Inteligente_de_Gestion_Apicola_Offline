@@ -1,7 +1,7 @@
 import {LitElement, html, nothing} from "lit";
-import {customElement, property} from "lit/decorators.js";
-import type {ApiarioModel} from "../../../models/apiario.model";
-import type {ModeloBase} from "../../../models";
+import {customElement, property, state} from "lit/decorators.js";
+import type {ApiarioModel} from "../../../models";
+import "../../components/ubicacion-mapa-picker";
 
 /**
  * Fila de apiario para el listado "Mis apiarios".
@@ -9,9 +9,10 @@ import type {ModeloBase} from "../../../models";
  */
 @customElement("apiario-card")
 export class ApiarioCard extends LitElement {
-    @property({type: Object}) apiario!: ModeloBase;
+    @property({type: Object}) apiario!: ApiarioModel;
     @property({type: Number, attribute: "colmenas-count"}) colmenasCount = 0;
     @property({type: Boolean}) deleting = false;
+    @state() private mapaAbierto = false;
 
     override createRenderRoot() {
         return this;
@@ -37,10 +38,36 @@ export class ApiarioCard extends LitElement {
         );
     }
 
+    private renderMapaContenido(a: ApiarioModel) {
+        if (!this.mapaAbierto) return nothing;
+        return html`
+            <ubicacion-mapa-picker
+                    readonly
+                    .value=${a.ubicacion}
+                    .markerTitle=${a.nombre}
+            ></ubicacion-mapa-picker>`;
+    }
+
+    private renderMapa(a: ApiarioModel) {
+        if (!a.ubicacion) return nothing;
+        return html`
+            <wa-details
+                    appearance="plain"
+                    class="zi-apiario-mapa"
+                    @wa-show=${() => { this.mapaAbierto = true; }}
+            >
+                <span slot="summary" class="wa-cluster wa-gap-xs wa-align-items-center">
+                    <wa-icon name="map-location-dot"></wa-icon>
+                    <span>Ver en mapa</span>
+                </span>
+                ${this.renderMapaContenido(a)}
+            </wa-details>`;
+    }
+
     override render() {
         if (!this.apiario) return nothing;
 
-        const a = this.apiario as ApiarioModel;
+        const a = this.apiario;
         const inactivo = !a.esActivo();
         const n = this.colmenasCount;
 
@@ -64,7 +91,7 @@ export class ApiarioCard extends LitElement {
                         </div>
                         <div class="wa-cluster wa-flex-nowrap wa-gap-2xs wa-caption-s">
                             <wa-icon name="location-dot"></wa-icon>
-                            <span class="wa-text-truncate">${a.ubicacion || "Sin ubicación"}</span>
+                            <span class="wa-text-truncate">${a.ubicacionTexto()}</span>
                         </div>
                         <div class="wa-cluster wa-flex-nowrap wa-gap-2xs wa-caption-s">
                             <wa-icon name="cube"></wa-icon>
@@ -83,6 +110,8 @@ export class ApiarioCard extends LitElement {
                         <document-sync-status .documento=${this.apiario}></document-sync-status>
                     </div>
                 </div>
+
+                ${this.renderMapa(a)}
 
                 <div slot="footer" class="wa-cluster wa-gap-xs">
                     <wa-button

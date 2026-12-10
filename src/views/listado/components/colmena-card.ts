@@ -1,8 +1,7 @@
-import { LitElement, html, nothing } from "lit";
-import { customElement, property, state } from "lit/decorators.js";
-import type { ColmenaModel } from "../../../models/colmena.model";
-import type { ModeloBase } from "../../../models";
-import { toLocalIsoDateTime } from "../../../utils";
+import {html, LitElement, nothing} from "lit";
+import {customElement, property, state} from "lit/decorators.js";
+import type {ApiarioModel, ColmenaModel} from "../../../models";
+import {toLocalIsoDateTime} from "../../../utils";
 import "../../components/traslado-timeline";
 
 /**
@@ -13,8 +12,8 @@ import "../../components/traslado-timeline";
  */
 @customElement("colmena-card")
 export class ColmenaCard extends LitElement {
-    @property({ type: Object }) colmena!: ModeloBase;
-    @property({ type: Array }) apiarios: any[] = [];
+    @property({ type: Object }) colmena!: ColmenaModel;
+    @property({ type: Array }) apiarios: ApiarioModel[] = [];
     @property({ type: Boolean }) deleting = false;
     @state() private historialAbierto = false;
 
@@ -43,15 +42,14 @@ export class ColmenaCard extends LitElement {
     }
 
     private getApiarioNombre(): string {
-        const c = this.colmena as ColmenaModel;
-        const apiario = this.apiarios?.find((a) => a.id === c?.apiarioId);
+        const apiario = this.apiarios.find((a) => a.id === this.colmena.apiarioId);
         return apiario ? apiario.nombre : "Apiario no encontrado";
     }
 
     override render() {
         if (!this.colmena) return nothing;
 
-        const c = this.colmena as ColmenaModel;
+        const c = this.colmena;
         const inactiva = !c.esActivo();
 
         return html`
@@ -99,7 +97,6 @@ export class ColmenaCard extends LitElement {
                         <document-sync-status .documento=${this.colmena}></document-sync-status>
                     </div>
                 </div>
-
                 <wa-details
                         appearance="plain"
                         class="zi-colmena-historial"

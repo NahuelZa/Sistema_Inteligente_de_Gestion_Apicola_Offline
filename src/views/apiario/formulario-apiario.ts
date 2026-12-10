@@ -2,9 +2,11 @@ import { LitElement, html } from "lit";
 import { FeedbackController } from "../../controllers";
 import { customElement, state } from "lit/decorators.js";
 import { apiarioService, authService } from "../../services";
-import {type Apiario, EstadoModelo} from "../../models";
+import { type Apiario, EstadoModelo } from "../../models";
 import { ROUTES } from "../../constants";
 import { dispatchNavigate, guardarConSoporteOffline } from "../../utils";
+import "../components/ubicacion-mapa-picker";
+import type { UbicacionMapaPicker } from "../components/ubicacion-mapa-picker";
 type FormValueElement = HTMLElement & {
   value: string;
 };
@@ -28,22 +30,25 @@ export class FormularioApiario extends LitElement {
     const nombreInput =
       form.querySelector<FormValueElement>("#apiario-nombre")!;
 
-    const ubicacionInput =
-      form.querySelector<FormValueElement>("#apiario-ubicacion")!;
+    const ubicacionPicker =
+      form.querySelector<UbicacionMapaPicker>("#apiario-ubicacion")!;
 
     const descTextarea =
       form.querySelector<FormValueElement>("#apiario-descripcion")!;
 
-    const nombre = nombreInput.value.trim();
-    const ubicacion = ubicacionInput.value.trim();
-    const notas = descTextarea.value.trim();
+    if (!ubicacionPicker.validate() || !ubicacionPicker.value) {
+      return;
+    }
 
+    const ubicacion = ubicacionPicker.value;
+    const nombre = nombreInput.value.trim();
+    const notas = descTextarea.value.trim();
 
     const userId = authService.getCurrentUserId()!;
     const nuevoApiario: Apiario = {
       userId,
       nombre,
-      ubicacion,
+      ubicacion: ubicacion.toLiteral(),
       notas,
       estado: EstadoModelo.ACTIVO,
       createdAtLocal: new Date().toISOString(),
@@ -62,7 +67,7 @@ export class FormularioApiario extends LitElement {
       }
 
       nombreInput.value = "";
-      ubicacionInput.value = "";
+      ubicacionPicker.reset();
       descTextarea.value = "";
     } catch (error) {
       console.error("Error al guardar apiario:", error);
@@ -80,7 +85,7 @@ export class FormularioApiario extends LitElement {
     return html`
       <form id="form-nuevo-apiario" data-testid="form-nuevo-apiario" class="wa-stack" @submit=${this.handleSubmit}>
         <wa-card>
-          <h2 slot="header" class="wa-heading-s">Datos del apiario</h2>
+          <h2 slot="header" class="wa-heading-m">Datos del apiario</h2>
           <div class="wa-stack">
             <div class="form-group">
               <wa-input
@@ -99,17 +104,10 @@ export class FormularioApiario extends LitElement {
             </div>
 
             <div class="form-group">
-              <wa-input
+              <ubicacion-mapa-picker
                 id="apiario-ubicacion"
                 data-testid="apiario-ubicacion"
-                name="ubicacion"
-                label="Ubicación"
-                placeholder="Ubicación o referencia"
-                with-clear
-                size="medium"
-                required
-              >
-              </wa-input>
+              ></ubicacion-mapa-picker>
             </div>
 
             <div class="form-group">

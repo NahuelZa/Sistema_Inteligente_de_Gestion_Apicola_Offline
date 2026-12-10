@@ -64,7 +64,7 @@ export class ApiariosListado extends LitElement {
         if (!q) return items;
         return items.filter((item) => {
             const a = item as ApiarioModel;
-            return `${a.nombre} ${a.ubicacion}`.toLowerCase().includes(q);
+            return `${a.nombre} ${a.ubicacionTexto()}`.toLowerCase().includes(q);
         });
     }
 
@@ -126,7 +126,7 @@ export class ApiariosListado extends LitElement {
         const deleting = this.deletingId === apiario.id;
         return html`
             <apiario-card
-                    .apiario=${apiario}
+                    .apiario=${apiario as ApiarioModel}
                     .colmenasCount=${this.contarColmenas(apiario.id)}
                     .deleting=${deleting}
                     @delete=${(e: CustomEvent) => this.handleDelete(e.detail.apiario)}

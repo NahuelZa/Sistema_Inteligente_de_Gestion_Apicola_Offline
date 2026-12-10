@@ -57,7 +57,7 @@ export class InspeccionCard extends LitElement {
             <wa-card id="card-inspeccion-${this.inspeccion.id}">
                 <div slot="header" class="wa-cluster wa-gap-xs wa-align-items-center">
                     <wa-icon name="clipboard-check" style="color: var(--wa-color-brand); font-size: 1.15rem;"></wa-icon>
-                    <strong class="wa-heading-s">Inspección - ${colmenaLabel}</strong>
+                    <strong class="wa-heading-m">Inspección - ${colmenaLabel}</strong>
                     ${esAnulada ? html`
                         <wa-badge variant="danger" appearance="accent" size="small">Anulada</wa-badge>` : nothing}
                 </div>

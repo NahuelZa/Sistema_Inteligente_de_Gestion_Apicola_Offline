@@ -44,17 +44,17 @@ describe("Traslado atómico: colmena + historial en el mismo lote", () => {
             await setDoc(doc(db, COLLECTIONS.APIARIOS, "apiario-origen"), {
                 userId: USER_A,
                 nombre: "Origen",
-                ubicacion: "-31.4,-64.1",
+                ubicacion: { lat: -31.4, lng: -64.1 },
             });
             await setDoc(doc(db, COLLECTIONS.APIARIOS, "apiario-destino"), {
                 userId: USER_A,
                 nombre: "Destino",
-                ubicacion: "-31.5,-64.2",
+                ubicacion: { lat: -31.5, lng: -64.2 },
             });
             await setDoc(doc(db, COLLECTIONS.APIARIOS, "apiario-ajeno"), {
                 userId: USER_B,
                 nombre: "Ajeno",
-                ubicacion: "-31.6,-64.3",
+                ubicacion: { lat: -31.6, lng: -64.3 },
             });
             await setDoc(doc(db, COLLECTIONS.COLMENAS, "colmena-1"), {
                 userId: USER_A,
@@ -169,7 +169,7 @@ describe("ApiarioService - Inactivar con colmenas activas (emulator)", () => {
         const { apiarioService, colmenaService } = await import("../src/services");
         const apiarioId = await apiarioService.create({
             nombre: "Apiario Test",
-            ubicacion: "-31.4,-64.1",
+            ubicacion: { lat: -31.4, lng: -64.1 },
             notas: "",
             estado: "activo",
         } as any);
@@ -190,7 +190,7 @@ describe("ApiarioService - Inactivar con colmenas activas (emulator)", () => {
         const { apiarioService } = await import("../src/services");
         const apiarioId = await apiarioService.create({
             nombre: "Apiario Vacío",
-            ubicacion: "-31.5,-64.2",
+            ubicacion: { lat: -31.5, lng: -64.2 },
             notas: "",
             estado: "activo",
         } as any);
@@ -204,14 +204,14 @@ describe("ApiarioService - Inactivar con colmenas activas (emulator)", () => {
         const { apiarioService, colmenaService } = await import("../src/services");
         const apiario1Id = await apiarioService.create({
             nombre: "Apiario Uno",
-            ubicacion: "-31.4,-64.1",
+            ubicacion: { lat: -31.4, lng: -64.1 },
             notas: "",
             estado: "activo",
         } as any);
 
         const apiario2Id = await apiarioService.create({
             nombre: "Apiario Dos",
-            ubicacion: "-31.5,-64.2",
+            ubicacion: { lat: -31.5, lng: -64.2 },
             notas: "",
             estado: "activo",
         } as any);
@@ -243,7 +243,7 @@ describe("ApiarioService - Inactivar con colmenas activas (emulator)", () => {
         const { apiarioService, colmenaService } = await import("../src/services");
         const apiarioId = await apiarioService.create({
             nombre: "Apiario Con Colmena Inactiva",
-            ubicacion: "-31.6,-64.3",
+            ubicacion: { lat: -31.6, lng: -64.3 },
             notas: "",
             estado: "activo",
         } as any);

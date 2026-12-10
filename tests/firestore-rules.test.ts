@@ -105,7 +105,7 @@ describe("Cloud Firestore Security Rules & Multi-Tenant Isolation", () => {
       const apiarioRef = doc(dbA, "apiarios", "apiario-a1");
 
       // Create
-      await assertApiarioCreateSucceeds(dbA, "apiario-a1", { userId: USER_A, nombre: "Valle Hermoso", ubicacion: "-31.4,-64.1" });
+      await assertApiarioCreateSucceeds(dbA, "apiario-a1", { userId: USER_A, nombre: "Valle Hermoso", ubicacion: { lat: -31.4, lng: -64.1 } });
 
       // Read
       await assertSucceeds(getDoc(apiarioRef));
@@ -254,7 +254,7 @@ describe("Cloud Firestore Security Rules & Multi-Tenant Isolation", () => {
         await setDoc(doc(adminDb, "apiarios", "apiario-b1"), {
           userId: USER_B,
           nombre: "Apiario de B",
-          ubicacion: "-34.6,-58.4",
+          ubicacion: { lat: -34.6, lng: -58.4 },
         });
         await setDoc(doc(adminDb, "colmenas", "colmena-b1"), {
           userId: USER_B,

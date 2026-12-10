@@ -162,7 +162,7 @@ export class FormularioTraslado extends LitElement {
       <div class="wa-stack wa-gap-l">
         <form id="form-traslado" data-testid="form-traslado" class="wa-stack" @submit=${this.handleSubmit}>
           <wa-card>
-            <h2 slot="header" class="wa-heading-s">Datos del traslado</h2>
+            <h2 slot="header" class="wa-heading-m">Datos del traslado</h2>
             <div class="wa-stack">
               <div class="form-group">
                 <wa-select id="traslado-colmena" data-testid="traslado-colmena" name="colmenaId" placeholder="Seleccioná una o más colmenas" required with-clear size="medium" multiple .value=${this.selectedColmenas} @change=${this.handleColmenaChange}>
