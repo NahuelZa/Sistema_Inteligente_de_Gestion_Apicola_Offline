@@ -230,6 +230,9 @@ test.describe('Gestión de Apiarios, Colmenas e Inspecciones', () => {
     // Verificar que al volver a la vista anterior se muestra en el listado
     const colmenaCard = page.locator('colmena-card').filter({ hasText: numeroColmena });
     await expect(colmenaCard).toBeVisible();
+
+    const qrCode = colmenaCard.getByTestId('colmena-qr-code');
+    await expect(qrCode).toBeVisible();
   });
 
   test('debe poder realizar una inspección en colmena', async ({ page }) => {

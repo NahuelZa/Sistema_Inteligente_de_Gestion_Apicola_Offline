@@ -30,6 +30,7 @@ import '@awesome.me/webawesome/dist/components/relative-time/relative-time.js';
 import '@awesome.me/webawesome/dist/components/format-date/format-date.js';
 import '@awesome.me/webawesome/dist/components/number-ticker/number-ticker.js';
 import '@awesome.me/webawesome/dist/components/page/page.js';
+import '@awesome.me/webawesome/dist/components/qr-code/qr-code.js';
 
 import { ViewRouter } from './views';
 import { db } from './config/firebase';

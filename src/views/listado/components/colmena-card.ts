@@ -95,6 +95,13 @@ export class ColmenaCard extends LitElement {
 
                     <div class="wa-stack wa-align-items-end wa-gap-2xs">
                         <document-sync-status .documento=${this.colmena}></document-sync-status>
+                        <wa-qr-code
+                                data-testid="colmena-qr-code"
+                                value=${c.id}
+                                label=${`Código QR de la colmena ${c.numeroColmena}`}
+                                size="72"
+                                error-correction="M"
+                        ></wa-qr-code>
                     </div>
                 </div>
                 <wa-details
