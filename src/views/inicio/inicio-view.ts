@@ -258,7 +258,7 @@ export class InicioView extends LitElement {
                 </div>
 
                 <wa-card class="zi-card-compact">
-                    <h3 slot="header" class="wa-heading-s">Últimas actividades</h3>
+                    <h3 slot="header" class="wa-heading-m">Últimas actividades</h3>
                     ${actividades.length === 0
             ? html`<p class="wa-text-center wa-color-text-quiet zi-empty-msg" data-testid="inicio-sin-actividad">
                                 Todavía no hay actividad. Registrá tu primera inspección.

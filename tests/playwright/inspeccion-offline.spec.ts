@@ -29,7 +29,8 @@ test("inspección registrada offline sobrevive a recarga y sincroniza una sola v
     await page.getByTestId("btn-nuevo-apiario").click();
     await page.toHaveURLPath("/apiario");
     await page.getByWaInput("apiario-nombre").fill(apiarioNombre);
-    await page.getByWaInput("apiario-ubicacion").fill("Ubicación de prueba");
+    await page.getByWaInput("apiario-lat").fill("-31.4201");
+    await page.getByWaInput("apiario-lng").fill("-64.1888");
     await page.getByTestId("apiario-descripcion").locator("textarea").fill("Preparación de test offline");
     await page.getByTestId("apiario-submit-btn").click();
     await expect(page.getByTestId("apiario-feedback")).toContainText(/guardad[oa]/i);

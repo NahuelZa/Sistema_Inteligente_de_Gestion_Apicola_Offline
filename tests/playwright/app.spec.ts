@@ -22,7 +22,8 @@ async function createApiario(page: any, nombre: string) {
   await page.toHaveURLPath('/apiario');
 
   await page.getByWaInput('apiario-nombre').fill(nombre);
-  await page.getByWaInput('apiario-ubicacion').fill('Ubicación de prueba');
+  await page.getByWaInput('apiario-lat').fill('-31.4201');
+  await page.getByWaInput('apiario-lng').fill('-64.1888');
   await page.getByTestId('apiario-descripcion').locator('textarea').fill('Notas de prueba');
 
   await page.getByTestId('apiario-submit-btn').click();
@@ -366,7 +367,8 @@ test.describe('Alta de datos en terreno - Modo Offline', () => {
 
     // Completar el formulario
     await page.getByWaInput('apiario-nombre').fill(`Apiario Offline ${Date.now()}`);
-    await page.getByWaInput('apiario-ubicacion').fill('Ubicación sin señal');
+    await page.getByWaInput('apiario-lat').fill('-31.4201');
+    await page.getByWaInput('apiario-lng').fill('-64.1888');
 
     // Enviar el formulario
     await page.getByTestId('apiario-submit-btn').click();
@@ -397,7 +399,8 @@ test.describe('Alta de datos en terreno - Modo Offline', () => {
 
     const apiarioNombre = `Apiario IndexedDB ${Date.now()}`;
     await page.getByWaInput('apiario-nombre').fill(apiarioNombre);
-    await page.getByWaInput('apiario-ubicacion').fill('Ubicación offline');
+    await page.getByWaInput('apiario-lat').fill('-31.4201');
+    await page.getByWaInput('apiario-lng').fill('-64.1888');
     await page.getByTestId('apiario-submit-btn').click();
 
     // Verificar feedback de guardado local
@@ -430,7 +433,8 @@ test.describe('Transición Offline -> Online - Sincronización automática', () 
 
     const apiarioNombre = `Apiario Sync ${Date.now()}`;
     await page.getByWaInput('apiario-nombre').fill(apiarioNombre);
-    await page.getByWaInput('apiario-ubicacion').fill('Ubicación para sync');
+    await page.getByWaInput('apiario-lat').fill('-31.4201');
+    await page.getByWaInput('apiario-lng').fill('-64.1888');
     await page.getByTestId('apiario-submit-btn').click();
 
     await page.getByTestId('apiario-feedback').waitFor({ timeout: 10000 });
@@ -538,7 +542,8 @@ test.describe('Conexión inestable / Latencia alta', () => {
 
     const apiarioNombre = `Apiario Latencia ${Date.now()}`;
     await page.getByWaInput('apiario-nombre').fill(apiarioNombre);
-    await page.getByWaInput('apiario-ubicacion').fill('Ubicación con latencia alta');
+    await page.getByWaInput('apiario-lat').fill('-31.4201');
+    await page.getByWaInput('apiario-lng').fill('-64.1888');
 
     // Registrar el tiempo antes de enviar
     const startTime = Date.now();

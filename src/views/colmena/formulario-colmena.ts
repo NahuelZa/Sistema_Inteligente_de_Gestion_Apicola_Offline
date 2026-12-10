@@ -90,7 +90,7 @@ export class FormularioColmena extends LitElement {
     return html`
       <form id="form-nueva-colmena" data-testid="form-nueva-colmena" class="wa-stack" @submit=${this.handleSubmit}>
         <wa-card>
-          <h2 slot="header" class="wa-heading-s">Datos generales</h2>
+          <h2 slot="header" class="wa-heading-m">Datos generales</h2>
           <div class="wa-stack">
             <div class="form-group">
               <wa-select id="colmena-apiario" data-testid="colmena-apiario" name="apiarioId" placeholder="Seleccione un apiario" required with-clear size="medium">

@@ -182,7 +182,7 @@ export class FormularioInspeccion extends LitElement {
         : nothing}
 
       <wa-card>
-        <h2 slot="header" class="wa-heading-s">Datos de la inspección</h2>
+        <h2 slot="header" class="wa-heading-m">Datos de la inspección</h2>
         <div class="wa-stack">
           <div class="form-group">
             <wa-select
@@ -251,7 +251,7 @@ export class FormularioInspeccion extends LitElement {
       </wa-card>
 
       <wa-card id="inspeccion-seccion-salud">
-        <h2 slot="header" class="wa-heading-s">Salud y observaciones</h2>
+        <h2 slot="header" class="wa-heading-m">Salud y observaciones</h2>
         <div class="wa-stack">
           <div class="form-group">
             <wa-radio-group

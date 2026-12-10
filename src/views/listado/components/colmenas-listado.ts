@@ -21,7 +21,7 @@ export class ColmenasListado extends LitElement {
   private feedback = new FeedbackController(this, { mode: "toast" });
   private task: FirestoreController<Colmena> | null = null;
   private listado = new ListadoController(this);
-  @state() private apiarios: ModeloBase[] = [];
+  @state() private apiarios: ApiarioModel[] = [];
   @state() private deletingId: string | null = null;
   @state() private colmenaPendiente: ColmenaModel | null = null;
   @state() private busqueda = "";
@@ -40,15 +40,15 @@ export class ColmenasListado extends LitElement {
       },
     });
     void apiarioService.getAll()
-        .then((apiarios: ModeloBase[]) => {
-          this.apiarios = apiarios;
+        .then((apiarios) => {
+          this.apiarios = apiarios as ApiarioModel[];
         })
         .catch((error) => console.error("Error al cargar apiarios:", error));
   }
 
   private get apiarioActual(): ApiarioModel | undefined {
     if (!this.apiarioId) return undefined;
-    return this.apiarios.find((a) => a.id === this.apiarioId) as ApiarioModel | undefined;
+    return this.apiarios.find((a) => a.id === this.apiarioId);
   }
 
   private handleCreate(): void {
@@ -99,7 +99,7 @@ export class ColmenasListado extends LitElement {
   }
 
   private nombreApiario(apiarioId: string): string {
-    const apiario = this.apiarios.find((a) => a.id === apiarioId) as ApiarioModel | undefined;
+    const apiario = this.apiarios.find((a) => a.id === apiarioId);
     return apiario ? apiario.nombre : "";
   }
 
@@ -133,7 +133,7 @@ export class ColmenasListado extends LitElement {
     const deleting = this.deletingId === colmena.id;
     return html`
       <colmena-card
-        .colmena=${colmena}
+        .colmena=${colmena as ColmenaModel}
         .apiarios=${this.apiarios}
         .deleting=${deleting}
         @delete=${(e: CustomEvent) => this.handleDelete(e.detail.colmena)}
@@ -217,8 +217,7 @@ export class ColmenasListado extends LitElement {
                 @wa-clear=${() => { this.apiarioId = ""; }}
               >
                 <wa-icon slot="start" name="cubes-stacked"></wa-icon>
-                ${this.apiarios.map((a) => {
-                  const ap = a as ApiarioModel;
+                ${this.apiarios.map((ap) => {
                   return html`<wa-option value=${ap.id} ?selected=${ap.id === this.apiarioId}>${ap.nombre}${!ap.esActivo() ? " (Inactivo)" : ""}</wa-option>`;
                 })}
               </wa-select>
@@ -237,7 +236,7 @@ export class ColmenasListado extends LitElement {
                       </div>
                       <div class="wa-cluster wa-flex-nowrap wa-gap-2xs wa-caption-s">
                         <wa-icon name="location-dot"></wa-icon>
-                        <span class="wa-text-truncate">${apiario.ubicacion || "Sin ubicación"}</span>
+                        <span class="wa-text-truncate">${apiario.ubicacionTexto()}</span>
                       </div>
                     </div>
                     <wa-button

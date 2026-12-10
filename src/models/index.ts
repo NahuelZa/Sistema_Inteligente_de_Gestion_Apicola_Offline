@@ -1,4 +1,5 @@
 export * from "./modeloBase";
+export * from "./ubicacion.model";
 export * from "./apiario.model";
 export * from "./colmena.model";
 export * from "./inspeccion.model";
