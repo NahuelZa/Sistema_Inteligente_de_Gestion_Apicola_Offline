@@ -99,6 +99,7 @@ erDiagram
         string uid PK
         string email
         string displayName
+        string contraseña
     }
 
     APIARIOS {
